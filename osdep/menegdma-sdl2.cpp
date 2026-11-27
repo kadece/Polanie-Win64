@@ -1,5 +1,6 @@
 // Sound effects (WAV samples) via SDL2_mixer.
 // Logic (sample number remapping) taken over from menegdma-allegro.cpp.
+#include <SDL.h>   // before dos.h (inp/outp macros)
 #include "menegdma.h"
 #include <stdio.h>
 #include <stdlib.h>

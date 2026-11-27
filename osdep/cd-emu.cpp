@@ -2,6 +2,10 @@
 // template created with
 //   cat err | plsearch 'undefined reference to `([^\)]+\))' '$1 { NEWLINE }\n' | sort | sort -u | sed 's/NEWLINE/\n/g'
 
+#ifdef USE_SDL2
+#include <SDL.h>
+#include <SDL_mixer.h>
+#endif
 #include <dos.h>
 #include <stdio.h>
 #include <stdlib.h>

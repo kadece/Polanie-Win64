@@ -99,8 +99,11 @@ int int386x(int ivec, union REGS *in, union REGS *out,
 //int int386(int ivec, union REGS *in, union REGS *out);
 #define int386(ivec, in, out) int386x(ivec, in, out, 0)
 
-unsigned char inp(unsigned short _port);
+// renamed: MinGW <intrin.h> declares its own inp/outp
+#define inp(port) dos_inp(port)
+#define outp(port, data) dos_outp(port, data)
+unsigned char dos_inp(unsigned short _port);
 
 // from: http://www.delorie.com/djgpp/doc/libc/libc_604.html
-void outp(unsigned short _port, unsigned char  _data);
+void dos_outp(unsigned short _port, unsigned char  _data);
 

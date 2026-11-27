@@ -14,6 +14,7 @@
      F2 / F3         smaller / bigger window
      F7 / F8         lower / raise screen refresh limit
 */
+#include <SDL.h>   // before dos.h (inp/outp macros)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -485,7 +486,7 @@ int int386x(int ivec, union REGS *in, union REGS *out, struct SREGS *seg) {
   return 0;
 }
 
-unsigned char inp(unsigned short port) {
+unsigned char dos_inp(unsigned short port) {
   switch ( port ) {
     case 0x3DA: { // VGA status: toggle vertical retrace bit so wait loops finish
       static unsigned char state = 0;
@@ -507,7 +508,7 @@ unsigned char inp(unsigned short port) {
   return 0;
 }
 
-void outp(unsigned short port, unsigned char data) {
+void dos_outp(unsigned short port, unsigned char data) {
   static int palIdx = 0, whichRgb = 0;
 
   switch ( port ) {
