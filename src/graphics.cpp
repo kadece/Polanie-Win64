@@ -5,6 +5,7 @@
 /////////////////////////////////////////////////////////////////////
 
 #include <malloc.h>
+extern int lastBiosKey; // osdep
 #include <conio.h>
 #include <dos.h>
 #include <stdio.h>
@@ -1182,7 +1183,7 @@ do
     if(k&&line[k-1]!='~')OutTextDelay13h(45,10*l+5,line,kolort,kolorb,30);
     l++;
         mouse.GetMsg13h();
-    if(mouse.Key==283)endd=1;  //esc
+    if((mouse.Key&&lastBiosKey==283))endd=1;  //esc
     if(mouse.Key==27)endd=1;  //esc
     }
 

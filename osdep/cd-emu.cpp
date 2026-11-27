@@ -7,7 +7,68 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef WITH_LOGG_LIB
+#if defined(USE_SDL2)
+// Music: the original played CD audio; the tracks are S3M modules in graf/graf.NNN.
+// Played in-process with SDL2_mixer (no external player, no fork).
+#include <SDL.h>
+#include <SDL_mixer.h>
+
+ extern bool hasSound;
+ bool audioInit(void); // menegdma-sdl2.cpp
+ const char *musicPlayProg = "(SDL2_mixer)";
+ const char *musicPlayFnFmt = "graf/graf.%03d";
+
+ static Mix_Music *myMusic = 0;
+ static void *myMusicBuf = 0;
+ extern unsigned int smallVolume;
+
+ void stopChild(void) {
+   if ( myMusic ) {
+     Mix_HaltMusic();
+     Mix_FreeMusic(myMusic);
+     myMusic = 0;
+   }
+   free(myMusicBuf);
+   myMusicBuf = 0;
+ }
+
+ int isChildAlive(void) {
+   return myMusic != 0 && Mix_PlayingMusic();
+ }
+
+ void startChild(const char *resv, const char *fn) {
+   (void)resv;
+   if ( !audioInit() ) return;
+   stopChild();
+
+   FILE *f = myFopen(fn, "rb");
+   if ( !f ) return;
+   fseek(f, 0, SEEK_END);
+   long size = ftell(f);
+   fseek(f, 0, SEEK_SET);
+   if ( size <= 0 ) { fclose(f); return; }
+   myMusicBuf = malloc(size);
+   size_t got = myMusicBuf ? fread(myMusicBuf, 1, size, f) : 0;
+   fclose(f);
+   if ( !got ) { stopChild(); return; }
+
+   // buffer must stay alive while the music plays
+   myMusic = Mix_LoadMUSType_RW(SDL_RWFromConstMem(myMusicBuf, (int)got), MUS_MOD, 1);
+   if ( !myMusic ) {
+     printLog("ERROR: music %s: %s\n", fn, Mix_GetError());
+     stopChild();
+     return;
+   }
+   Mix_VolumeMusic((int)(smallVolume * MIX_MAX_VOLUME / 5));
+   Mix_PlayMusic(myMusic, -1); // loop, like a repeated CD track
+   printLog("play music %s\n", fn);
+ }
+
+ void applyMusicVolume(void) {
+   if ( hasSound ) Mix_VolumeMusic((int)(smallVolume * MIX_MAX_VOLUME / 5));
+ }
+
+#elif defined(WITH_LOGG_LIB)
 #include <logg.h>
 
  extern bool hasSound;
@@ -170,7 +231,9 @@ int getVolume(void) { // from 0 to 5
 
 void setVolume(int vol) { // goes from 0 to 5
   smallVolume = vol;
-  // TODO
+#ifdef USE_SDL2
+  applyMusicVolume();
+#endif
 }
 
 // /////

@@ -1,4 +1,5 @@
 #include "shar.h"
+extern int lastBiosKey; // osdep
 //////////////////////////////////////////
 //
 //    Modul glowny
@@ -248,17 +249,17 @@ DeInitCD();
 ////////////////////////////////////////////////////////////////////////
 void MainMenuDispatchEvent(void)
 {
-if(mouse.MWindow(20,130,130,151)||mouse.Key==9579) //k=9579 q=4209
+if(mouse.MWindow(20,130,130,151)||(mouse.Key&&lastBiosKey==9579)) //k=9579 q=4209
     {
     endGame=1;
     }
 
-if(mouse.MWindow(20,45,130,70)||mouse.Key==12654) // new Game
+if(mouse.MWindow(20,45,130,70)||(mouse.Key&&lastBiosKey==12654)) // new Game
     {
     NewGame();
     show=1;
     }
-if(mouse.MWindow(20,90,130,115)||mouse.Key==4471) //W=4471 Wczytaj gre L=9836
+if(mouse.MWindow(20,90,130,115)||(mouse.Key&&lastBiosKey==4471)) //W=4471 Wczytaj gre L=9836
     {
 
         if(!LoadGame())

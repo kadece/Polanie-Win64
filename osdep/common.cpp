@@ -15,6 +15,10 @@ bool logPlaySample = false;
 extern const char *musicPlayProg;
 extern const char *musicPlayFnFmt;
 const char *videoOpt = 0;
+#ifdef USE_SDL2
+bool sdl2SetOption(int argc, char *argv[], int &i); // osdep/sdl2.cpp
+const char *sdl2Help(void);
+#endif
 
 // /////////////
 #ifdef _WIN32
@@ -176,6 +180,9 @@ Usage:
 #endif
              // TODO: -vol <volume> // + setVolume
             , skroller, 5-speed, musicPlayProg, musicPlayFnFmt);
+#ifdef USE_SDL2
+      showMessage('i', "SDL2 OPTIONS:\n%s", sdl2Help());
+#endif
       exit(1);
  
     } else if ( strcmp(argv[i], "-card") == 0 ) {
@@ -223,6 +230,10 @@ Usage:
       }
       */
 
+#ifdef USE_SDL2
+    } else if ( sdl2SetOption(argc, argv, i) ) {
+      // handled by the SDL2 backend
+#endif
     } else {
       //printLog("ERROR: invalid option \"%s\"; see -h for help\n", argv[i]);
       showMessage('!', "ERROR: invalid option \"%s\"; see -h for help\n", argv[i]);

@@ -7,6 +7,8 @@
 #include <dos.h>
 #include <bios.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <malloc.h>
 #include "cd.h"
 #include "mover.h"
@@ -239,6 +241,7 @@ extern void ShowText(int,int);
 extern void PressButton(int B,int P);
 extern void MouseEngine(void);
 int licznik2=0;
+extern int lastBiosKey; // osdep: BIOS code (scan<<8|ascii) of last key
 ///////////////////////////////////////////////
 //      Battle
 ///////////////////////////////////////////////
@@ -1140,7 +1143,7 @@ if(mouse.MWindow(268,174,305,195))// -------------- SubMenu ----------------
         RefreshScreen();
         return;
     }
-if(mouse.MWindow(268,154,305,175)/*mouse.Key==12909*/)
+if(mouse.MWindow(268,154,305,175)/*(mouse.Key&&lastBiosKey==12909)*/)
         {
         Options();
         DownPalette(1);
@@ -1292,7 +1295,7 @@ mouse.Key=='^'||mouse.Key=='&'||mouse.Key=='*'||mouse.Key=='('||mouse.Key==')')
 if(mySelect.co&&mySelect.IFF==master&&((ile0&&mouse.Button==1)||mouse.Key))  // postac i nasza
 {
 
-//if((mouse.Key==8051)||mouse.MWindow(274,20,295,35))
+//if(((mouse.Key&&lastBiosKey==8051))||mouse.MWindow(274,20,295,35))
 if((mouse.Key=='s')||mouse.MWindow(274,20,295,35))
 { // stop tu stoj     s
         if(!selectM->type)return;
@@ -2467,7 +2470,7 @@ ShowSubMenu();
 
 do{
  MouseEngine();
-  if(mouse.MWindow(100,30,220,50)||mouse.Key==11386)    //Save Game/ Zapisz gre
+  if(mouse.MWindow(100,30,220,50)||(mouse.Key&&lastBiosKey==11386))    //Save Game/ Zapisz gre
         {   // s=8051  z=11386
         PressButton(1,1);
         delay(300);
@@ -2475,7 +2478,7 @@ do{
         SaveGame();
         quitMenu=1;
         }
-  if(mouse.MWindow(100,57,220,74)||mouse.Key==4471)    //Load Game/  Wczytaj gre
+  if(mouse.MWindow(100,57,220,74)||(mouse.Key&&lastBiosKey==4471))    //Load Game/  Wczytaj gre
         {    // l=9836  w=4471// s=8051  z=11386
         mouseMode=0;
         PressButton(2,1);
@@ -2485,7 +2488,7 @@ do{
         Map=0;
         quitMenu=1;
         }
-  if(mouse.MWindow(100,87,220,104)||mouse.Key==6512)   //Restart Level/ Powtorz poziom
+  if(mouse.MWindow(100,87,220,104)||(mouse.Key&&lastBiosKey==6512))   //Restart Level/ Powtorz poziom
         {   // r=4978   p=6512  // l=9836  w=4471// s=8051  z=11386
         mouseMode=0;
         PressButton(3,1);
@@ -2506,14 +2509,14 @@ do{
         ShowSelected();
         quitMenu=1;
         }
-  if(mouse.MWindow(100,114,220,131)||mouse.Key==8807)  //Continue/ Powrot do Gry
+  if(mouse.MWindow(100,114,220,131)||(mouse.Key&&lastBiosKey==8807))  //Continue/ Powrot do Gry
         {      // c=11875   g=8807 // r=4978   p=6512  // l=9836  w=4471// s=8051  z=11386
         PressButton(4,0);
         delay(300);
         PressButton(4,1);
         quitMenu=1;
         }
-  if(mouse.MWindow(100,142,220,159)||mouse.Key==9579)  //End Game /koniec
+  if(mouse.MWindow(100,142,220,159)||(mouse.Key&&lastBiosKey==9579))  //End Game /koniec
         {   // quit=4209  k=9579  // c=11875   g=8807 // r=4978   p=6512  // l=9836  w=4471// s=8051  z=11386
         mouseMode=0;
         PressButton(5,0);
@@ -2724,7 +2727,7 @@ do
         PutImage13h(XX[MVol],YY[0],guzik[0],0);
         mouse.GButtonUp();
         }
-  if(mouse.MWindow(110,172,207,192)||mouse.Key==9579)  //koniec
+  if(mouse.MWindow(110,172,207,192)||(mouse.Key&&lastBiosKey==9579))  //koniec
         {   // quit=4209  k=9579
         quitMenu=1;
         }
@@ -2891,7 +2894,7 @@ do
         delay(300);
         return 3;
         }
-  if(mouse.MWindow(100,142,220,159)||mouse.Key==11875)  //cancel
+  if(mouse.MWindow(100,142,220,159)||(mouse.Key&&lastBiosKey==11875))  //cancel
         {
         PressButton(5,0);
         delay(300);
@@ -2957,7 +2960,7 @@ int SaveGame()
         fwrite(&ScreenX,4,1,file);
         fwrite(&ScreenY,4,1,file);
         fwrite(&drzewa,4,1,file);
-        fwrite(&mem,sizeof(Mem),1,file);
+        { int32_t memPtrPad=0; fwrite(&mem,offsetof(Mem,c),1,file); fwrite(&memPtrPad,4,1,file); } // 64-bit: keep DOS save layout (4-byte pointer slot)
         for(j=0;j<2;j++)
         {
         fwrite(&castle[j].milk,4,1,file);
@@ -3115,7 +3118,7 @@ int LoadGame2(const char *fn) {
         fread(&ScreenX,4,1,file);
         fread(&ScreenY,4,1,file);
         fread(&drzewa,4,1,file);
-        fread(&mem,sizeof(Mem),1,file);  mem.c=&castle[1];
+        { int32_t memPtrPad; fread(&mem,offsetof(Mem,c),1,file); fread(&memPtrPad,4,1,file); }  mem.c=&castle[1]; // 64-bit: DOS save layout
         for(j=0;j<2;j++)
         {
         fread(&castle[j].milk,4,1,file);

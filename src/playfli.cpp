@@ -33,6 +33,7 @@ byte *myScreen=(unsigned char*)get_DOS_memory(0xA000);//(byte*)RealVirtualScreen
 byte *source;                   // bufor zrodlowy
 byte pal[0x300];                // paleta kolorow
 byte *source_ptr;               // znacznik bufora zrodlowego
+uint32_t osPitTicks(void); // osdep: 1.193182 MHz counter
 long int timer_delay, timer_stop;
 long int startTime=0;
 
@@ -52,13 +53,8 @@ void deinit_timer()
 }
 long int read_timer()
 {
-  word w;
-  byte lsb, msb;
-  memcpy((void*)&w,(const void*)0x46C,2);
-  outp(0x43,0);
-  lsb=inp(0x40);
-  msb=inp(0x40);
-  return(((w<<16)&(0x7FFFFFFF))+(0xFFFF-((msb<<8)+lsb)));
+  // was: BIOS tick at 0000:046C + PIT channel 0 (crashes outside DOS)
+  return (long int)(osPitTicks() & 0x7FFFFFFF);
 }
 
 void start_timer()
@@ -83,7 +79,7 @@ void wait_timer(int cframe)
 /////////////////////// play /////////////////////////
 int play(char *s)
 {
-  FILE fh;
+  FILE *fh;
   byte *chunk_start;
   word *_word;
   word frames, delay_value, frame_size, chunks, chunk_size, chunk_type;
@@ -94,15 +90,15 @@ int play(char *s)
   size_t status;
 
   source=(byte*)malloc(0xffff);
-  fh=*myFopen(s,"rb");
-  if (ferror(&fh))
+  fh=myFopen(s,"rb");
+  if (!fh || ferror(fh))
   {
       err=0;
   }
   else
   {
      init_timer();
-     status=fread(source,0x80,1,&fh);
+     status=fread(source,0x80,1,fh);
      if(status!=1)
      {
          err=0;
@@ -127,7 +123,7 @@ int play(char *s)
         {
 
             pal_changed=0;
-            status=fread(source,0x10,1,&fh);
+            status=fread(source,0x10,1,fh);
             if (status!=1)
             {
                 err=0;
@@ -143,7 +139,7 @@ int play(char *s)
                if (chunks>0)
                 {
                   frame_size-=0x10;
-                  status=fread(source,frame_size,1,&fh);
+                  status=fread(source,frame_size,1,fh);
                   if (status!=1)
                   {
                       err=0;
@@ -189,7 +185,7 @@ int play(char *s)
         while ((!escape) && (current_frame<frames) && (err));
       }
       
-     myFclose(&fh);
+     myFclose(fh);
      deinit_timer();
    }
  free(source);
