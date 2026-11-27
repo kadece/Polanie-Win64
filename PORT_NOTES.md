@@ -58,6 +58,15 @@ Nowy backend `osdep/sdl2.cpp` na wzór `sdl12.cpp` (436 linii):
 6. **Pliki:** `myFopen` zostaje (wielkość liter). Ścieżka danych: katalog exe albo parametr `-data <dir>`.
 7. **Build:** CMake (lub Makefile) + `-funsigned-char -std=gnu++14`. Win64 przez GitHub Actions: MSYS2 MINGW64 / UCRT64 z `mingw-w64-ucrt-x86_64-SDL2` i `SDL2_mixer`, statyczne libstdc++, artefakt `polanie.exe` + DLL-e SDL.
 
+## Etap 2 (2026-11-27): backend SDL2, dźwięk, CI — ZROBIONE
+- `osdep/sdl2.cpp`, `osdep/menegdma-sdl2.cpp`, gałąź `USE_SDL2` w `cd-emu.cpp`, hook opcji w `common.cpp`.
+- `inp/outp` → makra na `dos_inp/dos_outp` (MinGW `intrin.h` ma własne `inp`); w plikach z SDL `#include <SDL.h>` przed `dos.h`.
+- Poprawki w grze: `playfli.cpp` (zegar bez 0000:046C, `FILE*`), `battle.cpp` (`struct Mem` zapisywany w układzie 32-bit), skróty menu (`mouse.Key==4471` itp. = kody BIOS) → `lastBiosKey`.
+- Mysz: upstream przekazywał maskę SDL (prawy = 4) zamiast DOS (prawy = 2) – poprawione. W oknie kursor przy krawędzi = przewijanie mapy.
+- CI: GitHub Actions, Win64 (MSYS2 UCRT64, exe + DLL) i Linux x64 – oba zielone.
+- Niesprawdzone w działaniu (brak ekranu w środowisku budowania) – czeka na testy.
+- Do zrobienia: odchudzić DLL-e (fluidsynth itp. ciągnie SDL2_mixer), ikona, `-tick` dobrać po testach (oryginalna częstotliwość zegara nieznana – w kodzie brak obsługi przerwania zegara).
+
 ## Dalsze etapy
 - **Etap 2:** backend SDL2 + dźwięk (moje), test kompilacji na Linux x86-64.
 - **Etap 3:** CMake + workflow GitHub Actions (Win64), poprawka `struct Mem`, porządki w ostrzeżeniach.
