@@ -1,0 +1,9 @@
+obj/
+polanie-*
+*.o
+*.exe
+# dane gry - nie commitowac
+*.dat
+*.DAT
+graf/
+data/

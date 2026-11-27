@@ -1,0 +1,4 @@
+BugFix battle.cpp / ShowSelected wrong usage of i and j cause of for(int i=...)
+German Umlaute works now (ä = "a)
+BugFix2 mouse.X overflow => crash
+

@@ -1,0 +1,230 @@
+
+// template created with
+//   cat err | plsearch 'undefined reference to `([^\)]+\))' '$1 { NEWLINE }\n' | sort | sort -u | sed 's/NEWLINE/\n/g'
+
+#include <dos.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifdef WITH_LOGG_LIB
+#include <logg.h>
+
+ extern bool hasSound;
+ const char *musicPlayProg = "ogg123";
+ const char *musicPlayFnFmt = "music/graf%03d.ogg";
+
+ static SAMPLE *myMusicSample = 0;
+
+ void stopChild(void) {
+   if ( !hasSound ) return; 
+   if ( myMusicSample ) {
+     destroy_sample(myMusicSample);
+   }
+ }
+
+ int isChildAlive(void) {
+   if ( !hasSound ) return true;
+   return myMusicSample != 0;
+ }
+
+ void startChild(const char *resv, const char *fn) {
+   if ( !hasSound ) return;
+   stopChild();
+
+   myMusicSample = logg_load(fn);
+   if ( myMusicSample ) {
+     printLog("play %s\n", fn);
+     play_sample(myMusicSample, 255, 127, 1000, 1);
+   }
+ }
+
+
+#elif __linux__
+# include <sys/types.h>
+# include <sys/wait.h>
+# include <signal.h>
+# include <unistd.h>
+
+  const char *musicPlayProg = "adplay";
+  const char *musicPlayFnFmt = "graf/graf.%03d";
+
+  static pid_t pid = 0;
+
+  void startChild(const char *progName, const char *fn) {
+    pid = fork();
+    if ( pid == 0 ) {
+      exit(execlp(progName, progName, fn, 0));
+    }
+  }
+
+  int isChildAlive(void) {
+    char fn[64];
+    int rc = 0;
+
+    if ( !pid ) return 0;
+
+    sprintf(fn, "/proc/%lu", pid);
+    return access(fn, F_OK) == 0;
+
+    //if ( waitpid(pid, &rc, WNOHANG) != pid ) return 1;
+    //if ( WIFEXITED(rc) ) return 0;
+    //return 1;
+  }
+  
+  void stopChild(void) {
+    if ( !pid ) return;
+
+    if ( kill(pid, SIGTERM) != 0 ) {
+      printLog("pid=%u ", pid);
+      perror("kill(pid, SIGTERM)");
+    }
+    pid = 0;
+  }
+
+#elif _WIN32
+# define WASSERT(expr, ...) expr
+# include <windows.h>
+
+  const char *musicPlayProg = "ogg123";
+  const char *musicPlayFnFmt = "music/graf%03d.ogg";
+
+  HANDLE pid = 0;
+
+  void startChild(const char *progName, const char *fn) {
+    PROCESS_INFORMATION piProcInfo; 
+    STARTUPINFO siStartInfo;
+    char cmd[4096];
+
+    // Set up members of the PROCESS_INFORMATION structure. 
+    ZeroMemory( &piProcInfo, sizeof(PROCESS_INFORMATION) );
+    
+    // Set up members of the STARTUPINFO structure. 
+    // This structure specifies the STDIN and STDOUT handles for redirection.
+    ZeroMemory( &siStartInfo, sizeof(STARTUPINFO) );
+    siStartInfo.cb = sizeof(STARTUPINFO);
+
+    if ( pid ) {
+      CloseHandle(pid);
+    }
+
+    sprintf(cmd, "\"%s\" \"%s\"", progName, fn);
+    WASSERT(CreateProcessA(NULL, 
+      cmd,           // command line 
+      NULL,          // process security attributes 
+      NULL,          // primary thread security attributes 
+      TRUE,          // handles are inherited 
+      CREATE_NO_WINDOW, // creation flags 
+      NULL,          // use parent's environment 
+      NULL,          // use parent's current directory 
+      &siStartInfo,  // STARTUPINFO pointer 
+      &piProcInfo)   // receives PROCESS_INFORMATION 
+     != 0, "CreateProcess(cmd:='%s') failed", cmd);
+
+    CloseHandle(piProcInfo.hThread);
+    pid = piProcInfo.hProcess;
+  }
+  
+  int isChildAlive(void) {
+    DWORD rc = 0;
+
+    if ( !pid ) return 0;
+
+    // https://stackoverflow.com/questions/1591342/c-how-to-determine-if-a-windows-process-is-running
+    GetExitCodeProcess(pid, &rc);
+    
+    return rc == STILL_ACTIVE;
+  }
+  
+  void stopChild(void) {
+    if ( !pid ) return;
+
+    TerminateProcess(pid, 0); 
+    CloseHandle(pid);
+    pid = 0;
+  }
+
+#endif
+
+#define STUB(...)
+
+static int maxTracks = 18;
+static bool glMusic = true;
+int track = 1;
+
+unsigned int smallVolume = 5;
+
+// //////////////
+void BigOffCDAudio(void) { }
+void BigOnCDAudio(void) { }
+void DeInitCD(void) { }
+void ReadNrOfTracks(void) { }
+void SetMaxTrack(int maxTracks) { }
+
+// checks if the correct track is played and returns if necessary
+void CheckCD(void) { }
+
+int getVolume(void) { // from 0 to 5
+  return smallVolume;
+}
+
+void setVolume(int vol) { // goes from 0 to 5
+  smallVolume = vol;
+  // TODO
+}
+
+// /////
+int GetCurrentTrack(void) { return track; }
+
+int StopPlaying(void) {
+  if ( !glMusic ) return 0;
+
+  if ( isChildAlive() ) {
+    stopChild();
+  }
+  
+  return 0; // Okay
+}
+
+int PlayTrack(int trackNr) {
+  char fn[256];
+
+  if ( !glMusic ) return 0;
+ 
+  if ( trackNr <= 0 ) trackNr = 1;
+  if ( trackNr > maxTracks ) trackNr = maxTracks;
+
+  if ( trackNr == track ) {
+    if ( isChildAlive() ) return 0;
+  }
+
+  StopPlaying();
+  track = trackNr;
+
+  // v- these are s3m files
+  sprintf(fn, musicPlayFnFmt, trackNr);
+printLog("play %s\n", fn);
+  startChild(musicPlayProg, fn);
+
+  return 0; // Okay
+}
+
+int PlayNext(void) { return PlayTrack(track+1); }
+int PlayPrevious(void) { return PlayTrack(track-1); }
+
+// v- selectable from menu
+void OffCDAudio(void) {
+  StopPlaying();
+  glMusic = false;
+}
+
+void OnCDAudio(void) {
+  glMusic = true;
+}
+
+int InitCD(void) {
+  atexit(stopChild);
+  OnCDAudio(); 
+  return 0; // Okay
+}
+
