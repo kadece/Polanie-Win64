@@ -678,7 +678,10 @@ while(*text!=NULL)
          }
          else if(mouse.Ile(0)||mouse.Ile(1))textFast=1;
      }
+     // skipped: keep revealing, ~10x faster, instead of jumping at once
+     static int fastCount=0;
      if(!textFast)delay(del);
+     else if(++fastCount%4==0)delay(3);
      text++;}
 }
 //--------------------------------------------------------

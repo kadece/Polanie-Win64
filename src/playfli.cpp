@@ -5,6 +5,7 @@
 //#include <graph.h>
 #include <stdio.h>
 #include <string.h>
+#include "mouse.h"
 #include <stdlib.h>
 #include <i86.h>
 #include <dos.h>
@@ -77,119 +78,162 @@ void wait_timer(int cframe)
 
 }
 /////////////////////// play /////////////////////////
+// Port: rewritten to play both FLI (0xAF11, Autodesk Animator) and FLC
+// (0xAF12, Animator Pro: 32-bit sizes, 256-level palette, word deltas) - the
+// floppy edition's intro swiat.dat is an FLC. Any key or mouse click skips.
+static void fli_color256()
+{
+  word packets=*(word *)source_ptr, d;
+  int col=0;
+  source_ptr+=2;
+  for (d=0;d<packets;d++)
+   {
+     col+=*source_ptr*3;
+     int len=*(source_ptr+1)*3;
+     source_ptr+=2;
+     if (len==0) len=0x300;
+     for (int i=0;i<len&&col+i<0x300;i++) pal[col+i]=source_ptr[i]>>2;   // 8-bit -> VGA 6-bit
+     source_ptr+=len;
+     col+=len;
+   }
+}
+
+static void fli_delta_flc()   // FLC chunk 7 (DELTA_FLC / SS2): word-oriented line deltas
+{
+  word lines=*(word *)source_ptr;
+  source_ptr+=2;
+  int y=0;
+  while (lines>0 && y<200)
+   {
+     short op=*(short *)source_ptr;
+     source_ptr+=2;
+     if (op<0)
+      {
+        if (op & 0x4000) { y+=-op; continue; }             // skip lines
+        myScreen[y*320+319]=(byte)(op & 0xff);            // last pixel of the line
+        continue;
+      }
+     int x=0;
+     for (int pk=0;pk<op;pk++)
+      {
+        x+=*source_ptr++;
+        signed char cnt=(signed char)*source_ptr++;
+        if (cnt>=0)
+         {
+           for (int i=0;i<cnt*2 && x+i<320;i++) myScreen[y*320+x+i]=source_ptr[i];
+           source_ptr+=cnt*2; x+=cnt*2;
+         }
+        else
+         {
+           byte p0=source_ptr[0], p1=source_ptr[1];
+           source_ptr+=2;
+           for (int i=0;i<-cnt;i++)
+            {
+              if (x<320) myScreen[y*320+x]=p0;
+              if (x+1<320) myScreen[y*320+x+1]=p1;
+              x+=2;
+            }
+         }
+      }
+     y++;
+     lines--;
+   }
+}
+
+static int flc_skip_requested()
+{
+  if (kbhit()) { int k=getch(); if (!k) getch(); return 1; }
+  if (mouse.Ile(0)||mouse.Ile(1)) return 1;
+  return check_escape();
+}
+
 int play(char *s)
 {
-  FILE *fh;
-  byte *chunk_start;
-  word *_word;
-  word frames, delay_value, frame_size, chunks, chunk_size, chunk_type;
-  word current_frame=0, current_chunk;
+  FILE *fh=myFopen(s,"rb");
+  if (!fh) return 0;
+
+  byte hdr[128];
+  if (fread(hdr,128,1,fh)!=1) { myFclose(fh); return 0; }
+  word magic=*(word *)(hdr+4);
+  word frames=*(word *)(hdr+6);
+  bool isFlc=(magic==0xAF12);
+  if (magic!=0xAF11 && !isFlc) { myFclose(fh); return 0; }
+  uint32_t speed=isFlc ? *(uint32_t *)(hdr+16) : *(word *)(hdr+16);
+  double ms=isFlc ? (double)speed : speed*1000.0/70.0;      // FLC: ms, FLI: 1/70 s
+  if (ms<10) ms=70;
+  timer_delay=(long int)(ms*1193.182);
+  uint32_t first=isFlc ? *(uint32_t *)(hdr+80) : 0;
+  fseek(fh, first ? (long)first : 128L, SEEK_SET);
+
+  init_timer();
+  memset(myScreen,0,64000);
+  memset(pal,0,0x300);
+  size_t bufSize=0x10000;
+  source=(byte*)malloc(bufSize);
+  int err=1, current_frame=0;
   boolean escape=0;
-  boolean pal_changed;
-  int err=1;
-  size_t status;
+  start_timer();
 
-  source=(byte*)malloc(0xffff);
-  fh=myFopen(s,"rb");
-  if (!fh || ferror(fh))
-  {
-      err=0;
-  }
-  else
-  {
-     init_timer();
-     status=fread(source,0x80,1,fh);
-     if(status!=1)
-     {
-         err=0;
-         
-     }
-     else
-     {
-        source_ptr=source;
-        _word=(word *) (source_ptr+6);
-        frames=*_word;
-        _word=(word *) (source_ptr+16);
-        delay_value=*_word;
-        timer_delay=(delay_value/70.0)*1193180.0;
-        memset(myScreen,0,64000);
-        memset(pal,0,0x300);
-
-        /////////-------------
-       //        frames-=10;
-        ////------------------
-        start_timer();
-        do
-        {
-
-            pal_changed=0;
-            status=fread(source,0x10,1,fh);
-            if (status!=1)
-            {
-                err=0;
-                
-            }
-            else
-             {
-               source_ptr=source;
-               _word=(word *) source_ptr;
-               frame_size=*_word;
-               _word=(word *) (source_ptr+6);
-               chunks=*_word;
-               if (chunks>0)
-                {
-                  frame_size-=0x10;
-                  status=fread(source,frame_size,1,fh);
-                  if (status!=1)
-                  {
-                      err=0;
-                      
-                  }
-                  else
-                   {
-                     current_chunk=0;
-                     chunk_start=source_ptr;
-                      do
-                        {
-                          source_ptr=chunk_start;
-                          _word=(word *) source_ptr;
-                          chunk_size=*_word;
-                          chunk_start+=chunk_size;
-                          _word=(word *) (source_ptr+4);
-                          chunk_type=*_word;
-                          source_ptr+=6;
-                          switch (chunk_type)
-                           {
-                             case 11: {pal_changed=1;fli_color(); break;}
-                             case 12: {fli_lc(); break;}
-                             case 13: {fli_black(); break;}
-                             case 15: {fli_brun(); break;}
-                             case 16: {fli_copy(); break;}
-                           }
-                          current_chunk++;
-                        }
-                      while (current_chunk!=chunks);
-                   }
-                }
-               if (err)
-                {
-                 // wait_sync();
-                  if (pal_changed) move_palette();
-                  wait_timer(current_frame);
-                 // move_screen();
-                  escape=check_escape();
-                  current_frame++;
-                }
-             }
-          }
-        while ((!escape) && (current_frame<frames) && (err));
+  while (!escape && current_frame<frames && err)
+   {
+     byte fh16[16];
+     if (fread(fh16,16,1,fh)!=1) break;
+     uint32_t fsize=*(uint32_t *)fh16;
+     word ftype=*(word *)(fh16+4);
+     word chunks=*(word *)(fh16+6);
+     if (fsize<16) break;
+     uint32_t body=fsize-16;
+     if (ftype!=0xF1FA)                     // prefix chunk etc.: skip
+      {
+        fseek(fh,body,SEEK_CUR);
+        continue;
       }
-      
-     myFclose(fh);
-     deinit_timer();
+     if (body>bufSize) { bufSize=body+1024; source=(byte*)realloc(source,bufSize); if(!source){err=0;break;} }
+     if (body && fread(source,body,1,fh)!=1) { err=0; break; }
+
+     boolean pal_changed=0;
+     byte *chunk_start=source, *end=source+body;
+     for (word c=0;c<chunks && chunk_start+6<=end;c++)
+      {
+        uint32_t csize=*(uint32_t *)chunk_start;
+        word ctype=*(word *)(chunk_start+4);
+        source_ptr=chunk_start+6;
+        if (csize<6 || chunk_start+csize>end) break;
+        switch (ctype)
+         {
+           case 4:  pal_changed=1; fli_color256(); break;
+           case 7:  fli_delta_flc(); break;
+           case 11: pal_changed=1; fli_color(); break;
+           case 12: fli_lc(); break;
+           case 13: fli_black(); break;
+           case 15: fli_brun(); break;
+           case 16: fli_copy(); break;
+           default: break;                  // 18 = postage stamp, ignore
+         }
+        chunk_start+=csize;
+      }
+     if (pal_changed) move_palette();
+     wait_timer(current_frame);
+     escape=flc_skip_requested();
+     current_frame++;
    }
- free(source);
- return(err);
+
+  // smooth fade-out of the animation's own palette (also after skipping)
+  byte full[0x300];
+  memcpy(full,pal,0x300);
+  for (int step=15;step>=0;step--)
+   {
+     for (int i=0;i<0x300;i++) pal[i]=full[i]*step/16;
+     move_palette();
+     delay(15);
+   }
+  memset(myScreen,0,64000);
+
+  myFclose(fh);
+  deinit_timer();
+  free(source);
+  source=0;
+  return err;
 }
 
 

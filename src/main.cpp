@@ -213,6 +213,21 @@ if(IsFile(ss))play(ss);//odtwarza flica Intro
 sprintf(ss,"%sdata/i002.dat",drive);
 if(IsFile(ss))SND.EndPlayWav();
 
+// port: the CD intros (data/s00x.dat) are not in the downloadable CD pack;
+// the floppy edition's intro animation swiat.dat (FLC) is used instead, with
+// its music module (graf/graf.001), and can be skipped with a key or click
+sprintf(ss,"%sdata/s002.dat",drive);
+if(!IsFile(ss))
+{
+    sprintf(ss,"%sswiat.dat",drive);
+    if(IsFile(ss))
+    {
+        PlayTrack(1);
+        play(ss);           // fades out on its own
+        StopPlaying();
+    }
+}
+
 ///////////////////////////////////
 SetScreen(1);
 PlayTrack(2);

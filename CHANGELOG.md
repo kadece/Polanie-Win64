@@ -1,5 +1,10 @@
 # Historia wersji (port Win64)
 
+## 0.6.0 (2026-11-28)
+- Intro: animacja `swiat.dat` z wersji dyskietkowej (Światowid) z muzyką, gdy brak intr z wersji CD. Klawisz/klik pomija, z płynnym wygaszeniem.
+- Odtwarzacz animacji obsługuje FLC (Animator Pro), nie tylko FLI.
+- Pomijanie tekstu fabularnego: zamiast skoku tekst dopisuje się ok. 10× szybciej.
+
 ## 0.5.0 (2026-11-28)
 - Ekran opcji bez podwójnych napisów (grafika CD ma je wypalone).
 - Dymki po najechaniu na przyciski panelu: produkcja jednostek i budynków z ceną w mleku, polecenia (Stój, czary), Opcje, Menu, Mapa.
