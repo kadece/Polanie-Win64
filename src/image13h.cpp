@@ -928,3 +928,42 @@ for(x=0;x<768;x++)rgb[x]=Rgb[x];
 SetExtendedPalette();
 }
 //////////////////////////////////////////////////////////////////////
+
+//--------------------------------------------------------
+// Tooltip overlay (port): drawn by the SDL2 backend into a copy of the
+// screen just before it is shown, so it never touches the game picture.
+//--------------------------------------------------------
+extern const char *GetTooltip(int mx,int my);   // battle.cpp
+
+void DrawTooltipOverlay(unsigned char *buf)
+{
+    const char *t=GetTooltip(mouse.X,mouse.Y);
+    if(t==NULL||!*t)return;
+
+    int w=0;
+    for(const char *p=t;*p;p++)
+    {
+        unsigned char z=Transform13h((unsigned char)*p);
+        if(z<32||z>32+90)continue;
+        w+=length[z-32]-1;
+    }
+
+    char *saveScreen=VirtualScreen;
+    int c1=ClipX1,c2=ClipX2,c3=ClipY1,c4=ClipY2;
+    VirtualScreen=(char*)buf;
+    ClipX1=0;ClipX2=319;ClipY1=0;ClipY2=199;
+
+    int x=mouse.X-w-10;            // panel is on the right: show to the left of the cursor
+    if(x<3)x=mouse.X+12;
+    if(x+w>316)x=316-w;
+    int y=mouse.Y-4;
+    if(y<3)y=3;
+    if(y>186)y=186;
+
+    Bar13h(x-3,y-2,x+w+3,y+11,1);
+    Rectangle13h(x-3,y-2,x+w+3,y+11,255);
+    OutText13h(x,y,(char*)t,255);
+
+    VirtualScreen=saveScreen;
+    ClipX1=c1;ClipX2=c2;ClipY1=c3;ClipY2=c4;
+}

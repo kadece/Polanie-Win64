@@ -1,5 +1,11 @@
 # Historia wersji (port Win64)
 
+## 0.5.0 (2026-11-28)
+- Ekran opcji bez podwójnych napisów (grafika CD ma je wypalone).
+- Dymki po najechaniu na przyciski panelu: produkcja jednostek i budynków z ceną w mleku, polecenia (Stój, czary), Opcje, Menu, Mapa.
+- Obraz wypełnia okno i pełny ekran (proporcje 4:3), także przy skalowaniu Windows 125–150%. F4: dopasuj / rozciągnij / całkowita wielokrotność.
+- Maksymalna szybkość gry ograniczona do 2× normalnej (wcześniej tyle, ile dał procesor).
+
 ## 0.4.0 (2026-11-28)
 - Polskie napisy domyślnie (oryginalne teksty Polanie CD), `-en` dla angielskich.
 - Pomijanie tekstów fabularnych: klawisz/klik = cały tekst, Esc = pomiń.

@@ -91,6 +91,7 @@ int GetMemory(void);
 //=========================================
 extern void PressButton(int,int);
 extern int textFast,textAbort; // image13h.cpp
+extern int tooltipBlock;       // battle.cpp
 // ====== Ciala funkcji ===================
 
 int GetMemory(void)
@@ -1101,6 +1102,7 @@ void ShowText(int level,int t)
 
 
 Bar13h(0,0,319,199,0);
+struct TB{TB(){tooltipBlock++;}~TB(){tooltipBlock--;}} tooltipBlockGuard;
 FILE *plik;
 char name[40]="levels/level.ini",z,l,line[150],endd=0;
 

@@ -12,6 +12,7 @@
    Backend hotkeys (not passed to the game):
      Alt+Enter, F11  toggle fullscreen
      F2 / F3         smaller / bigger window
+     F4              scaling: fit 4:3 / stretch / whole multiples
      F7 / F8         lower / raise screen refresh limit
 */
 #include <SDL.h>   // before dos.h (inp/outp macros)
@@ -49,6 +50,8 @@ static int  tickMs = 55;          // game tick length: original used the 18.2 Hz
 static bool startFullscreen = false;
 static bool aspect43 = true;      // stretch 320x200 to 4:3 like a CRT
 static bool linearFilter = false;
+static int scaleMode = 0;   // F4 cycles: 0 fill window keeping 4:3, 1 stretch to window, 2 whole multiples only
+static const char *scaleNames[3] = {"fit 4:3", "stretch", "integer"};
 
 // ---------------------------------------------------------------- video state
 static uint8_t vram[320 * 400];   // +200 lines safety area (upstream: valgrind found overwrites)
@@ -83,6 +86,8 @@ bool sdl2SetOption(int argc, char *argv[], int &i) {
   if ( strcmp(argv[i], "-window") == 0 ) { startFullscreen = false; return true; }
   if ( strcmp(argv[i], "-noaspect") == 0 ) { aspect43 = false; return true; }
   if ( strcmp(argv[i], "-linear") == 0 ) { linearFilter = true; return true; }
+  if ( strcmp(argv[i], "-integer") == 0 ) { scaleMode = 2; return true; }
+  if ( strcmp(argv[i], "-stretch") == 0 ) { scaleMode = 1; return true; }
   if ( strcmp(argv[i], "-tick") == 0 && i+1 < argc ) {
     i++;
     tickMs = atoi(argv[i]);
@@ -105,6 +110,8 @@ const char *sdl2Help(void) {
     " -window # start in a window (default)\n"
     " -noaspect # do not stretch 320x200 to 4:3\n"
     " -linear # smooth (linear) scaling instead of sharp pixels\n"
+    " -stretch # stretch to the whole window (F4 cycles fit/stretch/integer)\n"
+    " -integer # scale only by whole multiples\n"
     " -tick <ms> # game tick length in ms (default: 55 = original DOS timer)\n"
     " -fps <n> # screen refresh limit (default: 60)\n";
 }
@@ -117,6 +124,37 @@ static void windowSize(int &w, int &h) {
   w = 320 * s;
   h = logicalH() * s;
 }
+
+// where the 320x200 picture goes, in renderer output pixels (handles DPI scaling)
+static SDL_Rect gameRect(void) {
+  int ow = 320, oh = 200;
+  SDL_GetRendererOutputSize(renderer, &ow, &oh);
+  int lh = logicalH();
+  SDL_Rect r;
+  if ( scaleMode == 1 ) {
+    r.x = 0; r.y = 0; r.w = ow; r.h = oh;
+    return r;
+  }
+  if ( scaleMode == 2 ) {
+    int s = ow / 320;
+    if ( oh / lh < s ) s = oh / lh;
+    if ( s < 1 ) s = 1;
+    r.w = 320 * s;
+    r.h = lh * s;
+  } else if ( ow * lh > oh * 320 ) {   // window wider than 4:3: bars left/right
+    r.h = oh;
+    r.w = oh * 320 / lh;
+  } else {
+    r.w = ow;
+    r.h = ow * lh / 320;
+  }
+  r.x = (ow - r.w) / 2;
+  r.y = (oh - r.h) / 2;
+  return r;
+}
+
+void DrawTooltipOverlay(unsigned char *buf);   // src/image13h.cpp
+static uint8_t overlayBuf[320 * 200];
 
 static void updateScreen(bool force = false) {
   static uint32_t last = 0;
@@ -135,21 +173,45 @@ static void updateScreen(bool force = false) {
     }
   }
 
+  // tooltips go onto a copy of the screen, never into the game's own picture
+  memcpy(overlayBuf, vram, sizeof overlayBuf);
+  DrawTooltipOverlay(overlayBuf);
+
   void *pixels;
   int pitch;
   if ( SDL_LockTexture(texture, 0, &pixels, &pitch) == 0 ) {
     for ( int y = 0; y < 200; y++ ) {
       uint32_t *dst = (uint32_t *)((uint8_t *)pixels + y * pitch);
-      const uint8_t *src = vram + y * 320;
+      const uint8_t *src = overlayBuf + y * 320;
       for ( int x = 0; x < 320; x++ ) dst[x] = pal32[src[x]];
     }
     SDL_UnlockTexture(texture);
   }
 
-  SDL_Rect dst = {0, 0, 320, logicalH()};
+  SDL_Rect dst = gameRect();
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
   SDL_RenderCopy(renderer, texture, 0, &dst);
+  SDL_RenderPresent(renderer);
+}
+
+static void saveWindowShot(void) {
+  static int n = 0;
+  int ow, oh;
+  SDL_GetRendererOutputSize(renderer, &ow, &oh);
+  updateScreen(true);   // renders and presents; draw once more to read back before presenting
+  SDL_Rect dst = gameRect();
+  SDL_SetRenderDrawColor(renderer, 40, 0, 40, 255);   // purple = area outside the game picture
+  SDL_RenderClear(renderer);
+  SDL_RenderCopy(renderer, texture, 0, &dst);
+  SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormat(0, ow, oh, 32, SDL_PIXELFORMAT_ARGB8888);
+  if ( sf && SDL_RenderReadPixels(renderer, 0, SDL_PIXELFORMAT_ARGB8888, sf->pixels, sf->pitch) == 0 ) {
+    char fn[64];
+    snprintf(fn, sizeof fn, "window_%03d.bmp", n++);
+    SDL_SaveBMP(sf, fn);
+    printLog("SCRIPT window shot %s %dx%d game %d,%d %dx%d\n", fn, ow, oh, dst.x, dst.y, dst.w, dst.h);
+  }
+  if ( sf ) SDL_FreeSurface(sf);
   SDL_RenderPresent(renderer);
 }
 
@@ -188,6 +250,17 @@ static void updateTicks(void) {
     lastTick += tickMs;
     if ( now - lastTick > 1000 ) lastTick = now;   // don't race after a long stall
   }
+}
+
+// game speed "max" (speed 0): the original loop did not wait at all, so it ran as
+// fast as a 1996 PC could; on a modern CPU that is hundreds of times too fast.
+// Limit it to one game frame per half tick (2x the normal speed).
+int osFastFrameReady(void) {
+  static uint32_t last = 0;
+  uint32_t now = SDL_GetTicks();
+  if ( now - last >= (uint32_t)(tickMs / 2) ) { last = now; return 1; }
+  pumpEvents();
+  return 0;
 }
 
 // 1.193182 MHz PIT counter used by the FLC player (playfli.cpp)
@@ -304,6 +377,11 @@ static int asciiFor(const SDL_Keysym &ks) {
 static bool handleHotkey(const SDL_Keysym &ks) {
   if ( (ks.sym == SDLK_RETURN && (ks.mod & KMOD_ALT)) || ks.sym == SDLK_F11 ) { toggleFullscreen(); return true; }
   switch ( ks.sym ) {
+    case SDLK_F4:
+      scaleMode = (scaleMode + 1) % 3;
+      printLog("scaling: %s\n", scaleNames[scaleMode]);
+      updateScreen(true);
+      return true;
     case SDLK_F2: changeWindowScale(-1); return true;
     case SDLK_F3: changeWindowScale(+1); return true;
     case SDLK_F7: if ( fps > 5 ) fps -= 5; printLog("FPS %d\n", fps); return true;
@@ -346,10 +424,14 @@ static void updateMouse(void) {
   if ( px > ww - 1 ) px = ww - 1;
   if ( py > wh - 1 ) py = wh - 1;
 
-  float lx, ly;
-  SDL_RenderWindowToLogical(renderer, px, py, &lx, &ly);
-  int x = (int)lx;
-  int y = (int)(ly * 200.0f / (float)logicalH());
+  // window coordinates -> output pixels (differ with Windows display scaling) -> game
+  int ow, oh;
+  SDL_GetRendererOutputSize(renderer, &ow, &oh);
+  float fx = ww > 0 ? (float)px * ow / ww : px;
+  float fy = wh > 0 ? (float)py * oh / wh : py;
+  SDL_Rect r = gameRect();
+  int x = (int)((fx - r.x) * 320.0f / r.w);
+  int y = (int)((fy - r.y) * 200.0f / r.h);
   if ( x < 0 ) x = 0;
   if ( x > 319 ) x = 319;
   if ( y < 0 ) y = 0;
@@ -367,6 +449,8 @@ static void updateMouse(void) {
 //   l / r          left / right click (press+release)
 //   L / R / U      left down / right down / all buttons up
 //   s              screenshot -> shot_NNN.bmp
+//   z<w>,<h>       resize window
+//   p              screenshot of the whole window output -> window_NNN.bmp
 //   q              quit
 static const char *scriptPos = 0;
 static uint32_t scriptWaitUntil = 0;
@@ -374,10 +458,15 @@ static bool scriptMouse = false;
 static int scriptShot = 0;
 static bool scriptRelease = false;
 
+void DrawTooltipOverlay(unsigned char *buf);   // src/image13h.cpp
+
 static void saveShot(void) {
   char fn[64];
   snprintf(fn, sizeof fn, "shot_%03d.bmp", scriptShot++);
-  SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(vram, 320, 200, 8, 320, SDL_PIXELFORMAT_INDEX8);
+  static uint8_t shot[320 * 200];   // what the player sees, tooltips included
+  memcpy(shot, vram, sizeof shot);
+  DrawTooltipOverlay(shot);
+  SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(shot, 320, 200, 8, 320, SDL_PIXELFORMAT_INDEX8);
   if ( !sf ) return;
   SDL_SetPaletteColors(sf->format->palette, pal, 0, 256);
   SDL_SaveBMP(sf, fn);
@@ -385,6 +474,8 @@ static void saveShot(void) {
   printLog("SCRIPT screenshot %s (licznik=%d)\n", fn, licznik);
 }
 
+
+static void saveWindowShot(void);
 
 static void runScript(void) {
   if ( !scriptPos ) {
@@ -430,6 +521,14 @@ static void runScript(void) {
       case 'R': mouseB |= 2; myMouseRightButtonPressCount++; break;
       case 'U': mouseB = 0; break;
       case 's': saveShot(); break;
+      case 'z': {
+        int w = 640, h = 480;
+        sscanf(arg, "%d,%d", &w, &h);
+        SDL_SetWindowSize(window, w, h);
+        scriptWaitUntil = SDL_GetTicks() + 200;
+        break;
+      }
+      case 'p': saveWindowShot(); break;
       case 'q': printLog("SCRIPT quit\n"); exit(0);
     }
   }
@@ -665,6 +764,8 @@ static void init(void) {
   if ( sdlReady ) return;
 
   printLog("Polanie Win64 port %s\n", VERSION);
+  // render at the real pixel size on scaled Windows displays (125%, 150%...)
+  SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");
   SDLASSERT(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_EVENTS) == 0);
   atexit(shutdown);
 
@@ -683,13 +784,12 @@ static void init(void) {
 
   int w, h;
   windowSize(w, h);
-  Uint32 flags = SDL_WINDOW_RESIZABLE | (startFullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+  Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (startFullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
   SDLASSERT(window = SDL_CreateWindow("Polanie " POLANIE_VERSION, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, flags));
 
   renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
   if ( !renderer ) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
   SDLASSERT(renderer);
-  SDLASSERT(SDL_RenderSetLogicalSize(renderer, 320, logicalH()) == 0);
 
   SDLASSERT(texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 320, 200));
 

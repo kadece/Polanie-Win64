@@ -192,6 +192,88 @@ extern class MENEGERDMA SND;
 class Mover1 *selectM = 0;
 class Building *selectB = 0;
 
+//---------------------------------------------------
+// Tooltips (port): text for the panel button under the mouse, drawn by the
+// SDL2 backend on a copy of the screen (never into the game picture).
+// Strings use the game font's Polish letters: # a, $ e, % o', & z', ' z.,
+// * s', + c', / n', ` l.
+int osFastFrameReady(void);   // osdep: max speed (0) = 2x normal instead of CPU speed
+int tooltipActive=0;     // set while the battle main loop runs
+int tooltipBlock=0;      // >0 while a menu/options/save screen is open
+struct TooltipBlock{TooltipBlock(){tooltipBlock++;}~TooltipBlock(){tooltipBlock--;}};
+
+static const char *BuildTip(int type,int slot)   // building type, panel slot 0..5 (top..bottom)
+{
+    switch(type)
+    {
+        case 1: // budynek glowny
+            if(slot==1)return TR("Zbuduj chat$ kap`an%w","Build priests' hut");
+            if(slot==2)return TR("Zbuduj chat$ drwali i my*liwych","Build hunters' hut");
+            if(slot==3)return TR("Zbuduj obor$","Build cowshed");
+            if(slot==5)return TR("Zbuduj drog$ lub most","Build road or bridge");
+            break;
+        case 2: // obora
+            if(slot==4)return TR("Utw%rz krow$","Create cow");
+            if(slot==0&&level>PASTUCH_LEV)return TR("Utw%rz pastuszka","Create shepherd");
+            break;
+        case 3: // chata drwali i mysliwych
+            if(slot==1)return TR("Zbuduj chat$ woj%w","Build fighters' hut");
+            if(slot==3)return TR("Utw%rz my*liwego","Create hunter");
+            if(slot==4)return TR("Utw%rz drwala","Create woodcutter");
+            break;
+        case 4: // chata kaplanow
+            if(slot==0&&level>MAG_LEV)return TR("Utw%rz maga","Create mage");
+            if(slot==1)return TR("Utw%rz kap`ana","Create priest");
+            if(slot==3)return TR("Utw%rz kap`ank$","Create priestess");
+            break;
+        case 5: // chata wojow
+            if(slot==1)return TR("Zbuduj chat$ rycerza","Build knight's hut");
+            if(slot==2)return TR("Utw%rz w`%cznika","Create spearman");
+            if(slot==3)return TR("Utw%rz woja","Create fighter");
+            if(slot==5)return TR("Zbuduj palisad$","Build palisade");
+            break;
+        case 6: // chata rycerza
+            if(slot==0&&level>KUSZNIK_LEV)return TR("Utw%rz kusznika","Create crossbowman");
+            if(slot==1)return TR("Utw%rz rycerza","Create knight");
+            break;
+    }
+    return 0;
+}
+
+const char *GetTooltip(int mx,int my)
+{
+    static char buf[80];
+    if(!tooltipActive||tooltipBlock)return 0;
+
+    if(mx>=268&&mx<=305&&my>=154&&my<=175)return TR("Opcje","Options");
+    if(mx>=268&&mx<=305&&my>=174&&my<=195)return TR("Menu gry","Game menu");
+    if(mx>=274&&mx<=295&&my>=140&&my<=155)return TR("Mapa (M), prawy: cel misji","Map (M), right: mission goal");
+
+    if(mx<274||mx>295||my<18||my>137)return 0;
+    int slot=(my-18)/20;
+    if(my-18-slot*20>15)return 0;   // gap between buttons
+    if(mySelect.IFF!=master)return 0;
+
+    if(!mySelect.co&&selectB)      // our building
+    {
+        if(selectB->exist>2)return 0;
+        const char *t=BuildTip(selectB->type,slot);
+        if(!t)return 0;
+        sprintf(buf,TR("%s (%d mleka)","%s (%d milk)"),t,50+200*(6-slot));
+        return buf;
+    }
+    if(mySelect.co&&selectM)       // our unit
+    {
+        int t=selectM->type;
+        if(slot==0&&t)return TR("St%j (S)","Stop (S)");
+        if(slot==2&&t==4)return TR("Deszcz ognia (C)","Rain of fire (C)");
+        if(slot==2&&t==3)return TR("Piorun (C)","Thunderbolt (C)");
+        if(slot==3&&t==4)return TR("Widzenie (spacja)","Far vision (space)");
+        if(slot==3&&t==3)return TR("Tarcza (spacja)","Shield (space)");
+    }
+    return 0;
+}
+
 
 //===========Deklaracje funkcji=======================
 
@@ -308,6 +390,7 @@ RisePalette(1);
 mem.faza=0;
 mouseMode=0;
 Msg.ddzwiek=0;
+tooltipActive=1;
 do
 {
 
@@ -432,7 +515,7 @@ do
             licznik++;
             #endif
 
-        }while(licznik-licznik2<speed);
+        }while(licznik-licznik2<speed||(speed==0&&!osFastFrameReady()));
         showAll=1;
       //<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
         if(licznik>10000)
@@ -446,6 +529,7 @@ do
         if(Msg.licznik)Msg.licznik--;
         if(decisionFaza==2&&!quitLevel)endL=EndLevel();
     }while(!quitLevel&&!endL);
+tooltipActive=0;
 
 }while(!quitLevel&&!endL);
 castle[0].FreeUnits();
@@ -2461,6 +2545,7 @@ Msg.dzwiek=0;
 //////////////////////////////////////////////////////////////////
 void SubMenu(void)
 {
+TooltipBlock tooltipBlockGuard;
 int quitMenu=0;
 
 mouseCommand=1;
@@ -2544,6 +2629,7 @@ SetScreen(1);
 //////////////////////////////////////////////////////////////////
 void Options(void)
 {
+TooltipBlock tooltipBlockGuard;
 
 int kolorRamki=225,kolorTekstu=225;
 int i,quitMenu=0;
@@ -2576,6 +2662,10 @@ for(i=1;i<3;i++)
 {
     if(lancuch[0]!=NULL)PutImage13h(224,YY[i],lancuch[0],0);
 }
+// the original CD graphics have these labels baked in; draw them only for
+// the text-less graf.dat of polanie-game (-en)
+if(langEn)
+{
 //*
 OutText13h(19,9,TR("Mowa                                   Utw%r","Speech                                 Utw%"),1);
 OutText13h(19,42,TR("Dzwi$ki","Sounds"),1);
@@ -2589,6 +2679,7 @@ OutText13h(20,76,TR("Muzyka","Music"),kolorTekstu);
 OutText13h(20,108,TR("Szybkosc przewijania","Scrolling speed"),kolorTekstu);
 OutText13h(20,142,TR("Szybkosc gry","Game speed"),kolorTekstu);
 /**/
+}
 MVol=getVolume();
 PutImage13h(XX[MVol],YY[0],guzik[0],0);
 PutImage13h(XX[skroller],YY[1],guzik[1],0); //skroll
@@ -2910,6 +3001,7 @@ do
 ///////////////////////////////////////////////////////////////////////
 int SaveGame()
 {
+TooltipBlock tooltipBlockGuard;
         FILE *file;
         int i,j;
         int Ty[4]={32,59,89,116};
@@ -3063,6 +3155,7 @@ int LoadGame2(const char *fn);
 
 int LoadGame()
 {
+TooltipBlock tooltipBlockGuard;
         int i;
 
         i=sSubMenu();
