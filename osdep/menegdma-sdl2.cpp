@@ -17,6 +17,8 @@ bool hasSound = false;
 #define MAX_SAMPLES 200
 static Mix_Chunk *allSamples[MAX_SAMPLES];
 static int allSampleIdx = 1;
+static Mix_Chunk *globalSamples[MAX_SAMPLES];  // from data/sound.dat
+static int globalCount = 0;
 
 static Mix_Chunk *playWavChunk = 0;
 static int playWavChannel = -1;
@@ -37,6 +39,7 @@ bool audioInit(void) {
     return false;
   }
   Mix_AllocateChannels(16);
+  Mix_ReserveChannels(1);   // channel 0: game sound effects (sound.dat)
   hasSound = true;
   printLog("audio ok\n");
   return true;
@@ -46,8 +49,22 @@ void MENEGERDMA::Init(int, int, int, int) {
   audioInit();
 }
 
+#define SFX_CHANNEL 0
+static int playingHandle = -1;
+
 static void playSample(int nr) {
   if ( !hasSound ) return;
+
+  if ( globalCount > 0 ) {
+    // original MENEGERDMA: one voice; while a sample plays, only a higher
+    // handle may interrupt it
+    if ( nr < 0 || nr >= globalCount || !globalSamples[nr] ) return;
+    if ( Mix_Playing(SFX_CHANNEL) && nr < playingHandle + 1 ) return;
+    if ( logPlaySample ) printLog("play sample #%d (sound.dat)\n", nr);
+    Mix_PlayChannel(SFX_CHANNEL, globalSamples[nr], 0);
+    playingHandle = nr;
+    return;
+  }
 
   int origNr = nr;
 
@@ -90,21 +107,58 @@ int MENEGERDMA::operator()(int nr) {
   return 0;
 }
 
+// raw PCM -> Mix_Chunk in the mixer's output format
+static Mix_Chunk *makeChunk(SDL_AudioFormat srcFormat, int srcChannels, int srcFreq, const Uint8 *data, Uint32 len) {
+  int freq, channels;
+  Uint16 format;
+  Mix_QuerySpec(&freq, &format, &channels);
+
+  SDL_AudioCVT cvt;
+  if ( SDL_BuildAudioCVT(&cvt, srcFormat, srcChannels, srcFreq, format, channels, freq) < 0 ) return 0;
+  int frame = (SDL_AUDIO_BITSIZE(srcFormat) / 8) * srcChannels;
+  cvt.len = (int)(len / frame) * frame;
+  if ( cvt.len <= 0 ) return 0;
+  cvt.buf = (Uint8 *)SDL_calloc(1, (size_t)cvt.len * (cvt.len_mult > 0 ? cvt.len_mult : 1) + 64);
+  if ( !cvt.buf ) return 0;
+  memcpy(cvt.buf, data, cvt.len);
+  if ( cvt.needed && SDL_ConvertAudio(&cvt) < 0 ) { SDL_free(cvt.buf); return 0; }
+
+  Mix_Chunk *c = (Mix_Chunk *)SDL_calloc(1, sizeof(Mix_Chunk));
+  if ( !c ) { SDL_free(cvt.buf); return 0; }
+  c->allocated = 1;   // Mix_FreeChunk frees abuf with SDL_free
+  c->abuf = cvt.buf;
+  c->alen = (Uint32)(cvt.needed ? cvt.len_cvt : cvt.len);
+  c->volume = MIX_MAX_VOLUME;
+  return c;
+}
+
+// Own WAV loading + conversion: Mix_LoadWAV_RW's converter has a buffer-size bug
+// in some SDL2_mixer 2.8 builds (heap overflow for 8-bit mono files like ours).
 static Mix_Chunk *loadWav(const char *fn) {
-  // myFopen handles upper/lower case file names
-  FILE *f = myFopen(fn, "rb");
+  FILE *f = myFopen(fn, "rb");  // handles upper/lower case file names
   if ( !f ) return 0;
   fseek(f, 0, SEEK_END);
   long size = ftell(f);
   fseek(f, 0, SEEK_SET);
   if ( size <= 0 ) { fclose(f); return 0; }
-  void *buf = malloc(size);
-  if ( !buf ) { fclose(f); return 0; }
-  size_t got = fread(buf, 1, size, f);
+  Uint8 *file = (Uint8 *)malloc(size);
+  size_t got = file ? fread(file, 1, size, f) : 0;
   fclose(f);
-  Mix_Chunk *c = Mix_LoadWAV_RW(SDL_RWFromConstMem(buf, (int)got), 1);
-  free(buf);  // Mix_LoadWAV_RW converts into its own buffer
-  if ( !c ) printLog("ERROR: %s: %s\n", fn, Mix_GetError());
+  if ( !got ) { free(file); return 0; }
+
+  SDL_AudioSpec spec;
+  Uint8 *wav = 0;
+  Uint32 wavLen = 0;
+  if ( !SDL_LoadWAV_RW(SDL_RWFromConstMem(file, (int)got), 1, &spec, &wav, &wavLen) ) {
+    printLog("ERROR: %s: %s\n", fn, SDL_GetError());
+    free(file);
+    return 0;
+  }
+  free(file);
+
+  Mix_Chunk *c = makeChunk(spec.format, spec.channels, spec.freq, wav, wavLen);
+  SDL_FreeWAV(wav);
+  if ( !c ) printLog("ERROR: %s: %s\n", fn, SDL_GetError());
   return c;
 }
 
@@ -117,8 +171,33 @@ int MENEGERDMA::InstalujWAV(const char *fn) {
   return 0;
 }
 
+// data/sound.dat (Polanie CD): all samples as raw 8-bit unsigned mono PCM,
+// followed by `count` 32-bit little-endian lengths. Sound Blaster time constant
+// 211 in the original = 22222 Hz.
 int MENEGERDMA::LoadGlobalData(const char *fn, int count) {
-  printLog("TODO load %d samples from %s\n", count, fn);
+  if ( !hasSound || count <= 0 || count > MAX_SAMPLES ) return 0;
+  FILE *f = myFopen(fn, "rb");
+  if ( !f ) return 0;
+  fseek(f, 0, SEEK_END);
+  long size = ftell(f);
+  fseek(f, 0, SEEK_SET);
+  long dataLen = size - count * 4L;
+  if ( dataLen <= 0 ) { fclose(f); return 0; }
+  Uint8 *data = (Uint8 *)malloc(size);
+  if ( !data || fread(data, 1, size, f) != (size_t)size ) { free(data); fclose(f); return 0; }
+  fclose(f);
+
+  long pos = 0;
+  for ( int i = 0; i < count; i++ ) {
+    const Uint8 *p = data + dataLen + i * 4;
+    Uint32 len = p[0] | (p[1] << 8) | (p[2] << 16) | ((Uint32)p[3] << 24);
+    if ( len == 0 || pos + (long)len > dataLen ) { printLog("sound.dat: bad length #%d\n", i); break; }
+    globalSamples[i] = makeChunk(AUDIO_U8, 1, 22222, data + pos, len);
+    pos += len;
+    globalCount = i + 1;
+  }
+  free(data);
+  printLog("sound.dat: %d samples loaded\n", globalCount);
   return 0;
 }
 

@@ -39,7 +39,7 @@ volatile int myMouseLeftButtonPressCount = 0;
 volatile int myMouseRightButtonPressCount = 0;
 
 // options (set from commonInit via sdl2SetOption)
-static int  tickMs = 18;          // game tick length; upstream ports used 18 ms
+static int  tickMs = 55;          // game tick length: original used the 18.2 Hz DOS timer (INT 8)
 static bool startFullscreen = false;
 static bool aspect43 = true;      // stretch 320x200 to 4:3 like a CRT
 static bool linearFilter = false;
@@ -99,7 +99,7 @@ const char *sdl2Help(void) {
     " -window # start in a window (default)\n"
     " -noaspect # do not stretch 320x200 to 4:3\n"
     " -linear # smooth (linear) scaling instead of sharp pixels\n"
-    " -tick <ms> # game tick length in ms (default: 18)\n"
+    " -tick <ms> # game tick length in ms (default: 55 = original DOS timer)\n"
     " -fps <n> # screen refresh limit (default: 60)\n";
 }
 
@@ -313,9 +313,10 @@ static bool handleHotkey(const SDL_Keysym &ks) {
 // ---------------------------------------------------------------- mouse
 static int mouseX = 320, mouseY = 100;   // DOS coordinates: x 0..639, y 0..199
 static int mouseB = 0;                   // bit0 left, bit1 right, bit2 middle
+static bool scriptMouseActive(void);
 
 static void updateMouse(void) {
-  if ( !sdlReady ) return;
+  if ( !sdlReady || scriptMouseActive() ) return;
 
   int gx, gy, wx, wy, ww, wh;
   Uint32 b = SDL_GetGlobalMouseState(&gx, &gy);
@@ -350,6 +351,82 @@ static void updateMouse(void) {
 
   mouseX = x * 2;
   mouseY = y;
+}
+
+// ---------------------------------------------------------------- test script (POLANIE_SCRIPT)
+// Tokens separated by spaces:
+//   w<ms>          wait
+//   k<code>        key: decimal BIOS code (scan<<8|ascii) or a single character, e.g. k13 kq k283
+//   m<x>,<y>       move mouse (320x200 coordinates)
+//   l / r          left / right click (press+release)
+//   L / R / U      left down / right down / all buttons up
+//   s              screenshot -> shot_NNN.bmp
+//   q              quit
+static const char *scriptPos = 0;
+static uint32_t scriptWaitUntil = 0;
+static bool scriptMouse = false;
+static int scriptShot = 0;
+static bool scriptRelease = false;
+
+static void saveShot(void) {
+  char fn[64];
+  snprintf(fn, sizeof fn, "shot_%03d.bmp", scriptShot++);
+  SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(vram, 320, 200, 8, 320, SDL_PIXELFORMAT_INDEX8);
+  if ( !sf ) return;
+  SDL_SetPaletteColors(sf->format->palette, pal, 0, 256);
+  SDL_SaveBMP(sf, fn);
+  SDL_FreeSurface(sf);
+  printLog("SCRIPT screenshot %s (licznik=%d)\n", fn, licznik);
+}
+
+
+static void runScript(void) {
+  if ( !scriptPos ) {
+    static bool checked = false;
+    if ( checked ) return;
+    checked = true;
+    scriptPos = getenv("POLANIE_SCRIPT");
+    if ( !scriptPos ) return;
+    scriptMouse = true;
+    printLog("SCRIPT: %s\n", scriptPos);
+  }
+  while ( *scriptPos || scriptRelease ) {
+    if ( SDL_TICKS_PASSED(SDL_GetTicks(), scriptWaitUntil) == 0 ) return;
+    if ( scriptRelease ) { scriptRelease = false; mouseB = 0; scriptWaitUntil = SDL_GetTicks() + 100; continue; }
+    while ( *scriptPos == ' ' ) scriptPos++;
+    if ( !*scriptPos ) break;
+    char c = *scriptPos++;
+    const char *start = scriptPos;
+    while ( *scriptPos && *scriptPos != ' ' ) scriptPos++;
+    char arg[32];
+    int n = (int)(scriptPos - start);
+    if ( n > 31 ) n = 31;
+    memcpy(arg, start, n);
+    arg[n] = 0;
+    switch ( c ) {
+      case 'w': scriptWaitUntil = SDL_GetTicks() + atoi(arg); break;
+      case 'k': {
+        int code = (n == 1 && !(arg[0] >= '0' && arg[0] <= '9')) ? (unsigned char)arg[0] : atoi(arg);
+        pushKey(code);
+        printLog("SCRIPT key %d\n", code);
+        scriptWaitUntil = SDL_GetTicks() + 50;
+        break;
+      }
+      case 'm': {
+        int x = 0, y = 0;
+        sscanf(arg, "%d,%d", &x, &y);
+        mouseX = x * 2; mouseY = y;
+        break;
+      }
+      case 'l': mouseB = 1; myMouseLeftButtonPressCount++; scriptRelease = true; scriptWaitUntil = SDL_GetTicks() + 150; break;
+      case 'r': mouseB = 2; myMouseRightButtonPressCount++; scriptRelease = true; scriptWaitUntil = SDL_GetTicks() + 150; break;
+      case 'L': mouseB |= 1; myMouseLeftButtonPressCount++; break;
+      case 'R': mouseB |= 2; myMouseRightButtonPressCount++; break;
+      case 'U': mouseB = 0; break;
+      case 's': saveShot(); break;
+      case 'q': printLog("SCRIPT quit\n"); exit(0);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- events
@@ -388,8 +465,11 @@ static void pumpEvents(void) {
   }
 
   updateTicks();
+  runScript();
   updateMouse();
 }
+
+static bool scriptMouseActive(void) { return scriptMouse; }
 
 int kbhit(void) {
   pumpEvents();

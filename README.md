@@ -21,7 +21,7 @@ Pliki gry nie są częścią repozytorium – potrzebna jest własna kopia gry.
 ## Parametry
 `polanie.exe -h` pokazuje wszystkie. Najważniejsze:
 - `-fullscreen` – start na pełnym ekranie
-- `-tick <ms>` – długość „tyknięcia” zegara gry (domyślnie 18 ms; większa = wolniejsza gra)
+- `-tick <ms>` – długość „tyknięcia” zegara gry (domyślnie 55 ms jak w DOS; większa = wolniejsza gra)
 - `-noaspect` – bez rozciągania 320×200 do proporcji 4:3
 - `-linear` – wygładzone skalowanie zamiast ostrych pikseli
 - `-scale <n>` – wielkość okna (domyślnie 2)
