@@ -7,6 +7,7 @@
 #include <conio.h>
 #include "mouse.h"
 Mouse mouse;
+void osIdle(void);   // osdep: short sleep in polling loops
 //--------------------------------------------------------------
 int Mouse::Ile(int button)
 {
@@ -53,6 +54,7 @@ if(kbhit())
 Key=0;
 ReadMouse13h();
 if(!Button)Button=Ile(1);
+if(!Button)osIdle();   // port: nothing happened - don't spin the CPU
 return Button;
 }
 //-------------------------------------------

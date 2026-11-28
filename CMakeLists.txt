@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(polanie VERSION 0.7.0 LANGUAGES C CXX)
+project(polanie VERSION 0.7.1 LANGUAGES C CXX)
 
 # version shown in the window title, polanie.log and -h
 execute_process(COMMAND git rev-parse --short HEAD

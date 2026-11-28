@@ -252,6 +252,13 @@ static void updateTicks(void) {
   }
 }
 
+// The game waits for its clock and for input in busy loops (fine under DOS,
+// a full CPU core on Windows). Called from those loops: sleep ~1 ms.
+void osIdle(void) {
+  SDL_Delay(1);
+  pumpEvents();
+}
+
 // game speed "max" (speed 0): the original loop did not wait at all, so it ran as
 // fast as a 1996 PC could; on a modern CPU that is hundreds of times too fast.
 // Limit it to one game frame per half tick (2x the normal speed).

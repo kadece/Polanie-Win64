@@ -1,5 +1,8 @@
 # Historia wersji (port Win64)
 
+## 0.7.1 (2026-11-28)
+- Mniejsze zużycie procesora: pętle oczekiwania gry usypiają na 1 ms zamiast kręcić się w kółko (ok. 90% → ok. 17% jednego rdzenia). Cichszy wentylator i dłuższa praca na baterii.
+
 ## 0.7.0 (2026-11-28)
 - Portrety zaznaczonej jednostki/budynku w prawym górnym rogu mapy, z wersji dyskietkowej (`graf_fd.dat` + `pal_fd.dat`, kolory przeliczone na paletę CD). Pastuszek, mag i kusznik mają portrety zastępcze.
 
