@@ -5,11 +5,11 @@ Strona projektu: https://kadece.github.io/Polanie-Win64/
 Port polskiej strategii czasu rzeczywistego **Polanie** (MDF, 1996) na 64-bitowy Windows (i Linux), oparty na oryginalnym kodzie źródłowym (projekt [polanie-game](https://sourceforge.net/p/polanie-game/), public domain) i SDL2.
 
 ## Uruchomienie (Windows)
-1. Pobierz najnowszy artefakt **polanie-win64** z zakładki [Actions](../../actions) (najnowszy zielony build → *Artifacts*).
-2. Rozpakuj go **do katalogu z plikami gry** (tam, gdzie są `graf.dat`, `pal.dat`, `font.dat`, katalogi `graf/` i `data/`).
-3. Uruchom `polanie.exe`. Log z działania trafia do `polanie.log`.
+1. Pobierz najnowszą wersję: [builds.zip](https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip) i rozpakuj ją do **osobnego folderu**.
+2. Uruchom `polanie.exe`. Program zapyta o dwa foldery: **Polanie CD (1997)**, wymagany, i **wersję dyskietkową (1996)**, opcjonalną (muzyka, intro, portrety). Wybór zapamiętuje w `polanie.cfg`, `-setup` pozwala wybrać ponownie.
+3. Szczegóły (rozmiary paczek, jak rozpoznać wydanie): [strona projektu](https://kadece.github.io/Polanie-Win64/#pliki). Log z działania: `polanie.log`.
 
-Pliki gry nie są częścią repozytorium. Potrzebne są dane **Polanie CD (1997)**, a muzyka, intro i portrety pochodzą z wersji dyskietkowej (1996). Dokładna lista z rozmiarami: [strona projektu, „Czego potrzebujesz”](https://kadece.github.io/Polanie-Win64/#pliki). Przy starcie gra sprawdza pliki i wypisuje, czego brakuje.
+Pliki gry nie są częścią repozytorium.
 
 ## Sterowanie dodatkowe
 | Klawisz | Działanie |

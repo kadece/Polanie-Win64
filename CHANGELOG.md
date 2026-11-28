@@ -1,5 +1,10 @@
 # Historia wersji (port Win64)
 
+## 0.8.0 (2026-11-28)
+- Osobne foldery z grą: przy pierwszym uruchomieniu port pyta o folder Polanie CD (wymagany) i wersji dyskietkowej (opcjonalny), sprawdza je i zapamiętuje w `polanie.cfg`. Bez kopiowania, łączenia i zmieniania nazw plików. Pliki z wersji dyskietkowej (muzyka, `w001–w055`, intro, grafiki portretów) są brane z jej folderu, reszta z CD.
+- `-setup`: ponowny wybór folderów; `-cd <folder>`, `-fd <folder>` z wiersza poleceń.
+- Dotychczasowy układ (wszystko w jednym folderze z programem) działa bez zmian.
+
 ## 0.7.3 (2026-11-28)
 - Sprawdzanie danych przy starcie: brak plików wersji CD albo `graf.dat` z wersji dyskietkowej daje czytelny komunikat z listą zamiast awarii w trakcie gry (`-skipcheck` pomija).
 - Strona projektu: dokładna lista potrzebnych plików z obu wydań (rozmiary, skąd je wziąć, układ katalogu).

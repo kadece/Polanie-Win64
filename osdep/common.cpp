@@ -89,7 +89,16 @@ void printLog(const char *fmt, ...) {
 }
 
 // //////////
+#ifdef USE_SDL2
+FILE *dataFopen(const char *pathname, const char *mode);   // osdep/datadirs.cpp
+#endif
 FILE *myFopen(const char *pathname, const char *mode) {
+#ifdef USE_SDL2
+  // separate CD / floppy data folders (polanie.cfg)
+  FILE *df = dataFopen(pathname, mode);
+  if ( !df ) printLog("fopen(\"%s\", \"%s\") failed\n", pathname, mode);
+  return df;
+#endif
   char fn[4096];
   FILE *stream;
   int i;

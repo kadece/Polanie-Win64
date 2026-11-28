@@ -52,6 +52,8 @@ static bool startFullscreen = false;
 static bool aspect43 = true;      // stretch 320x200 to 4:3 like a CRT
 static bool linearFilter = false;
 static bool skipDataCheck = false;
+static const char *cdDirArg = 0, *fdDirArg = 0;   // -cd / -fd
+static bool resetDataDirs = false;                // -setup
 static int scaleMode = 0;   // F4 cycles: 0 fill window keeping 4:3, 1 stretch to window, 2 whole multiples only
 static const char *scaleNames[3] = {"fit 4:3", "stretch", "integer"};
 
@@ -89,6 +91,9 @@ bool sdl2SetOption(int argc, char *argv[], int &i) {
   if ( strcmp(argv[i], "-noaspect") == 0 ) { aspect43 = false; return true; }
   if ( strcmp(argv[i], "-linear") == 0 ) { linearFilter = true; return true; }
   if ( strcmp(argv[i], "-skipcheck") == 0 ) { skipDataCheck = true; return true; }
+  if ( strcmp(argv[i], "-setup") == 0 ) { resetDataDirs = true; return true; }
+  if ( strcmp(argv[i], "-cd") == 0 && i+1 < argc ) { cdDirArg = argv[++i]; return true; }
+  if ( strcmp(argv[i], "-fd") == 0 && i+1 < argc ) { fdDirArg = argv[++i]; return true; }
   if ( strcmp(argv[i], "-integer") == 0 ) { scaleMode = 2; return true; }
   if ( strcmp(argv[i], "-stretch") == 0 ) { scaleMode = 1; return true; }
   if ( strcmp(argv[i], "-tick") == 0 && i+1 < argc ) {
@@ -115,7 +120,10 @@ const char *sdl2Help(void) {
     " -linear # smooth (linear) scaling instead of sharp pixels\n"
     " -stretch # stretch to the whole window (F4 cycles fit/stretch/integer)\n"
     " -integer # scale only by whole multiples\n"
-    " -skipcheck # start even if the game data check fails\n"
+    " -setup # choose the game data folders again\n"
+    " -cd <folder> # folder with Polanie CD data (saved in polanie.cfg)\n"
+    " -fd <folder> # folder with the floppy edition, - = none (optional)\n"
+    " -skipcheck # start without checking the game data\n"
     " -tick <ms> # game tick length in ms (default: 55 = original DOS timer)\n"
     " -fps <n> # screen refresh limit (default: 60)\n";
 }
@@ -812,17 +820,15 @@ static void init(void) {
 
 void myMain();
 
-std::string checkGameData(void);   // osdep/datacheck.cpp
+bool setupDataDirs(const char *cdArg, const char *fdArg, bool reset);   // osdep/datadirs.cpp
+void loadDataDirsNoCheck(void);
 
 int main(int argc, char *argv[]) {
   commonInit(argc, argv);
-  if ( !skipDataCheck ) {
-    std::string msg = checkGameData();
-    if ( !msg.empty() ) {
-      printLog("datacheck failed:\n%s\n", msg.c_str());
-      SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Polanie: brak danych gry", msg.c_str(), 0);
-      return 1;
-    }
+  if ( skipDataCheck ) loadDataDirsNoCheck();
+  else if ( !setupDataDirs(cdDirArg, fdDirArg, resetDataDirs) ) {
+    printLog("no game data - exit\n");
+    return 1;
   }
   init();
   myMain();

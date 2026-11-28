@@ -113,7 +113,7 @@
       <a class="btn" href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">Pobierz najnowszą wersję (.zip)</a>
       <a class="btn ghost" href="https://github.com/kadece/Polanie-Win64">Kod źródłowy na GitHubie</a>
     </div>
-    <p class="note">Paczka zawiera sam program. Do gry potrzebna jest własna kopia plików gry, opis niżej.</p>
+    <p class="note">Paczka zawiera sam program. Do gry potrzebna jest własna kopia gry (Polanie CD, opcjonalnie też wersja dyskietkowa). Opis niżej.</p>
   </div>
 </header>
 
@@ -157,54 +157,28 @@
 <section id="pliki">
   <h2>Czego potrzebujesz</h2>
   <div class="box">
-    <p style="margin-top:0"><b>Pliki gry nie są częścią tego projektu.</b> Potrzebna jest własna kopia gry. Ważne, <b>które wydanie</b>: port powstał z kodu źródłowego <b>Polanie CD (1997)</b>, więc wymaga jego danych. Samo wydanie dyskietkowe z 1996 roku <b>nie wystarczy</b>. Gra wtedy nie wystartuje i wypisze, których plików brakuje.</p>
+    <p style="margin-top:0"><b>Pliki gry nie są częścią tego projektu.</b> Potrzebne są dwie kopie gry, każda w <b>osobnym folderze</b>. Niczego nie przenosisz, nie łączysz ani nie zmieniasz nazw. Przy pierwszym uruchomieniu port po kolei pyta, gdzie są.</p>
   </div>
-
-  <h3>1. Wymagane: dane wersji CD</h3>
-  <p>Wystarczy paczka <b>„Polanie CD – wersja okrojona”</b> (<code>polanie_cd.zip</code>, 5 674 623 bajtów, około 5,4 MB). Ma wszystkie misje, bez intr i muzyki z płyty. Znajdziesz ją na stronie fanów <b>polanie.prv.pl</b>, w dziale z plikami do pobrania. Pełna płyta Polanie CD też się nada.</p>
   <table>
-    <tr><th>Plik</th><th>Rozmiar (bajty)</th><th>Uwagi</th></tr>
-    <tr><td><code>graf.dat</code></td><td>990 000</td><td>Ten sam rozmiar co w wersji dyskietkowej, ale inna zawartość. Port rozpoznaje, który to plik.</td></tr>
-    <tr><td><code>pic.dat</code></td><td>2 266 880</td><td>Obrazki do opowieści. Nie ma go w wersji dyskietkowej.</td></tr>
-    <tr><td><code>pal.dat</code></td><td>10 752</td><td></td></tr>
-    <tr><td><code>font.dat</code></td><td>32 326</td><td></td></tr>
-    <tr><td><code>data/sound.dat</code></td><td>3 681 170</td><td>Dźwięki i mowa jednostek.</td></tr>
-    <tr><td><code>levels/</code></td><td>30 plików</td><td><code>level.dat</code> (131 420), <code>level.ini</code>, <code>level2.ini</code>, <code>level.26</code>–<code>level.52</code></td></tr>
+    <tr><th></th><th>1. Polanie CD (1997)</th><th>2. Polanie, wersja dyskietkowa (1996)</th></tr>
+    <tr><th>Czy wymagana?</th><td><b>Tak.</b> Port powstał z kodu tej wersji.</td><td>Nie. Bez niej gra działa, ale nie ma muzyki, intra ani portretów.</td></tr>
+    <tr><th>Co wystarczy</th><td>Paczka „Polanie CD – wersja okrojona”, <code>polanie_cd.zip</code>, <b>5 674 623 bajtów</b> (ok. 5,4 MB). Ma wszystkie misje. Pełna płyta też się nada.</td><td>Pełna wersja dyskietkowa, <code>polanie.zip</code>, <b>7 985 624 bajtów</b> (ok. 7,6 MB). To archiwum instalatora z 6 dyskietek: rozpakuj je do <code>C:\POLANIE</code> w DOSBoksie i uruchom <code>_instaluj.bat</code>.</td></tr>
+    <tr><th>Gdzie szukać</th><td colspan="2">Strona fanów <b>polanie.prv.pl</b>, dział z plikami do pobrania.</td></tr>
+    <tr><th>Jak rozpoznać właściwy folder</th><td>Są w nim <code>pic.dat</code> (2 266 880 bajtów) i katalog <code>levels</code>.</td><td>Jest w nim <code>swiat.dat</code> (11 090 932 bajtów) i katalog <code>graf</code> z plikami <code>graf.001</code>–<code>graf.019</code>.</td></tr>
   </table>
-
-  <h3>2. Zalecane: kilka plików z wersji dyskietkowej (1996)</h3>
-  <p>Bez nich gra działa, ale nie ma muzyki, intra ani portretów. To pełna wersja dyskietkowa, np. <code>polanie.zip</code> (7 985 624 bajtów, około 7,6 MB) ze strony <b>polanie.prv.pl</b>. Uwaga: to archiwum instalatora z sześciu dyskietek. Trzeba je raz zainstalować w DOSBoksie: rozpakować do <code>C:\POLANIE</code> i uruchomić <code>_instaluj.bat</code>, zgodnie z dołączonym <code>readme.txt</code>. Potem skopiuj stamtąd pliki z tabeli. Zainstalowaną kopię rozpoznasz po pliku <code>swiat.dat</code> o rozmiarze 11 090 932 bajtów.</p>
-  <table>
-    <tr><th>Skopiuj z wersji dyskietkowej</th><th>Rozmiar</th><th>Do czego</th></tr>
-    <tr><td><code>graf/graf.001</code>–<code>graf.019</code></td><td>19 plików, razem 1 452 937</td><td>muzyka</td></tr>
-    <tr><td><code>data/w001.dat</code>–<code>w055.dat</code></td><td>55 plików, razem 999 758</td><td>dodatkowe dźwięki</td></tr>
-    <tr><td><code>swiat.dat</code></td><td>11 090 932</td><td>intro</td></tr>
-    <tr><td><code>graf.dat</code> → zmień nazwę na <code>graf_fd.dat</code></td><td>990 000</td><td>portrety</td></tr>
-    <tr><td><code>pal.dat</code> → zmień nazwę na <code>pal_fd.dat</code></td><td>10 752</td><td>portrety (kolory)</td></tr>
-  </table>
-  <p><b>Uważaj na nadpisywanie:</b> obie wersje mają pliki <code>graf.dat</code>, <code>pal.dat</code> i <code>font.dat</code>. W katalogu gry muszą zostać te z wersji CD. Dyskietkowe <code>graf.dat</code> i <code>pal.dat</code> trzymaj tylko pod nazwami <code>graf_fd.dat</code> i <code>pal_fd.dat</code>.</p>
-
-  <h3>Jak powinien wyglądać katalog gry</h3>
-<pre><code>Polanie\
-  polanie.exe, *.dll            ← z tej strony
-  graf.dat, pic.dat, pal.dat, font.dat, setup.ini   ← wersja CD
-  levels\level.*, level*.ini    ← wersja CD
-  data\sound.dat                ← wersja CD
-  data\w001.dat … w055.dat      ← wersja dyskietkowa
-  graf\graf.001 … graf.019      ← wersja dyskietkowa
-  swiat.dat                     ← wersja dyskietkowa
-  graf_fd.dat, pal_fd.dat       ← wersja dyskietkowa, ze zmienioną nazwą</code></pre>
-  <p>Przy starcie port sprawdza wymagane pliki i ich rozmiary. Jeśli czegoś brakuje albo plik pochodzi z innego wydania, wyświetli dokładną listę. Brakujące pliki opcjonalne zapisuje tylko w <code>polanie.log</code>.</p>
+  <p>Port sam sprawdza wskazane foldery. Jeśli wskażesz nie ten (np. wersję dyskietkową zamiast CD), powie wprost, co jest nie tak, i poprosi o inny.</p>
 </section>
 
 <section id="instalacja">
   <h2>Instalacja</h2>
   <ol class="steps">
-    <li>Pobierz <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">najnowszą wersję</a> i rozpakuj ją <b>do katalogu z plikami gry</b> (tam, gdzie leżą <code>graf.dat</code> i <code>pal.dat</code>).</li>
+    <li>Pobierz <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">najnowszą wersję</a> i rozpakuj ją do <b>nowego, osobnego folderu</b>, np. <code>C:\Gry\Polanie-Win64</code>.</li>
     <li>Uruchom <code>polanie.exe</code>. Jeśli Windows pokaże ostrzeżenie „System Windows ochronił ten komputer”, wybierz <i>Więcej informacji → Uruchom mimo to</i>. Program nie jest podpisany cyfrowo.</li>
-    <li>W razie problemów obok gry powstaje plik <code>polanie.log</code> z przebiegiem działania. Przydaje się przy zgłaszaniu błędów.</li>
+    <li><b>Krok 1 z 2:</b> wskaż folder z Polanie CD.</li>
+    <li><b>Krok 2 z 2:</b> wskaż folder z wersją dyskietkową albo kliknij „Pomiń”.</li>
   </ol>
-  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.7.3.exe</code>, żeby w razie kłopotów łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
+  <p>Wybór zostaje zapamiętany w pliku <code>polanie.cfg</code> obok programu. Żeby wskazać foldery jeszcze raz, uruchom <code>polanie.exe -setup</code>. Zapisy gry trafiają do folderu programu, a foldery z grą pozostają nietknięte. W razie problemów obok programu powstaje <code>polanie.log</code>, przydatny przy zgłaszaniu błędów.</p>
+  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.8.0.exe</code>, żeby łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
 </section>
 
 <section id="sterowanie">
@@ -219,7 +193,7 @@
     <tr><th><kbd>S</kbd>, <kbd>C</kbd>, <kbd>Spacja</kbd></th><td>stój, czar, drugi czar (dla zaznaczonej postaci)</td></tr>
     <tr><th><kbd>Esc</kbd>, klik</th><td>pomija intro i opowieści</td></tr>
   </table>
-  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-fullscreen</code>, <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
+  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-setup</code> (ponowny wybór folderów), <code>-fullscreen</code>, <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
 </section>
 
 <section id="jak-to-dziala">
@@ -258,7 +232,7 @@
 <section id="english">
   <div class="en">
     <h3 style="margin-top:0">In English</h3>
-    <p style="margin:0"><i>Polanie</i> (1996) is a classic Polish real-time strategy game. This project ports it to 64-bit Windows from the original <i>Polanie CD</i> source code, replacing the DOS hardware layer with SDL2: correct DOS timing, AdLib music through an OPL emulator, unit speech and sound effects, crisp scaling, tooltips, restored portraits and the floppy edition's intro. You need your own copy of the game data; unzip the <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">latest build</a> into the game folder and run <code>polanie.exe</code> (use <code>-en</code> for English labels with the translated graphics of the polanie-game project).</p>
+    <p style="margin:0"><i>Polanie</i> (1996) is a classic Polish real-time strategy game. This project ports it to 64-bit Windows from the original <i>Polanie CD</i> source code, replacing the DOS hardware layer with SDL2: correct DOS timing, AdLib music through an OPL emulator, unit speech and sound effects, crisp scaling, tooltips, restored portraits and the floppy edition's intro. You need your own copy of the game: the Polanie CD data (required) and optionally the 1996 floppy edition, each in its own folder. Unzip the <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">latest build</a> into a new folder, run <code>polanie.exe</code> and point it to both folders (use <code>-en</code> for English labels with the translated graphics of the polanie-game project).</p>
   </div>
 </section>
 

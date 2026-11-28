@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(polanie VERSION 0.7.3 LANGUAGES C CXX)
+project(polanie VERSION 0.8.0 LANGUAGES C CXX)
 
 # version shown in the window title, polanie.log and -h
 execute_process(COMMAND git rev-parse --short HEAD
@@ -22,7 +22,7 @@ add_executable(polanie
   osdep/menegdma-sdl2.cpp
   osdep/common.cpp
   osdep/cd-emu.cpp
-  osdep/datacheck.cpp
+  osdep/datadirs.cpp
   osdep/s3madlib.cpp
   third_party/nuked-opl3/opl3.c
   src/main.cpp
@@ -51,4 +51,5 @@ if(WIN32)
   # GUI app (no console window); log goes to polanie.log
   set_target_properties(polanie PROPERTIES WIN32_EXECUTABLE TRUE)
   target_link_options(polanie PRIVATE -static-libgcc -static-libstdc++)
+  target_link_libraries(polanie PRIVATE ole32 uuid shell32)   # folder picker
 endif()
