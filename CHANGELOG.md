@@ -2,7 +2,7 @@
 
 ## 0.7.2 (2026-11-28)
 - Dymek nie zasłania portretu (przesuwa się pod niego).
-- Strona projektu (`site/`, GitHub Pages).
+- Strona projektu: `docs/` (GitHub Pages), tłumaczenie polanie.prv.pl przeniesione do `docs/polanie-prv-pl/`.
 
 ## 0.7.1 (2026-11-28)
 - Mniejsze zużycie procesora: pętle oczekiwania gry usypiają na 1 ms zamiast kręcić się w kółko (ok. 90% → ok. 17% jednego rdzenia). Cichszy wentylator i dłuższa praca na baterii.

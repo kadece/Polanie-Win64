@@ -1,5 +1,7 @@
 # Polanie-Win64
 
+Strona projektu: https://kadece.github.io/Polanie-Win64/
+
 Port polskiej strategii czasu rzeczywistego **Polanie** (MDF, 1996) na 64-bitowy Windows (i Linux), oparty na oryginalnym kodzie źródłowym (projekt [polanie-game](https://sourceforge.net/p/polanie-game/), public domain) i SDL2.
 
 ## Uruchomienie (Windows)
@@ -28,4 +30,4 @@ Pliki gry nie są częścią repozytorium – potrzebna jest własna kopia gry.
 
 ## Budowanie
 CMake + SDL2 + SDL2_mixer (`-funsigned-char`, C++14). Windows: MSYS2 UCRT64, patrz `.github/workflows/build.yml`.
-Notatki techniczne: [PORT_NOTES.md](PORT_NOTES.md). Oryginalne README projektu bazowego: [README-upstream.md](README-upstream.md).
+Notatki techniczne: [PORT_NOTES.md](PORT_NOTES.md). Oryginalne README projektu bazowego: [README-upstream.md](README-upstream.md). Tłumaczenie strony polanie.prv.pl (z projektu polanie-game): [docs/polanie-prv-pl/](docs/polanie-prv-pl/).
