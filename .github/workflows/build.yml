@@ -2,8 +2,12 @@ name: build
 
 on:
   push:
+    branches-ignore: [builds]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   windows-x64:
@@ -45,6 +49,19 @@ jobs:
         with:
           name: polanie-win64
           path: dist/
+
+      # latest Windows build also as a git branch (fetchable without the artifact API)
+      - name: Publish to builds branch
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        shell: bash
+        run: |
+          cd dist
+          git init -q -b builds
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Windows x64 build of ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" builds
 
   linux-x64:
     runs-on: ubuntu-24.04
