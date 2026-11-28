@@ -67,6 +67,16 @@ Nowy backend `osdep/sdl2.cpp` na wzór `sdl12.cpp` (436 linii):
 - Niesprawdzone w działaniu (brak ekranu w środowisku budowania) – czeka na testy.
 - Do zrobienia: odchudzić DLL-e (fluidsynth itp. ciągnie SDL2_mixer), ikona, `-tick` dobrać po testach (oryginalna częstotliwość zegara nieznana – w kodzie brak obsługi przerwania zegara).
 
+## Etap 3 (2026-11-28): grywalność
+- **Dane:** kod to *Polanie CD* (1997). Wersja dyskietkowa ma inny układ (`graf/level.*`, brak `pic.dat`, `levels/`, `sound.dat`) i powodowała crash przy starcie kampanii.
+  Zestaw działający: `polanie_cd.zip` („okrojona wersja Polanie CD”, strona fanów) + z wersji FD `graf/graf.0xx` (muzyka) i `data/w0xx.dat`.
+- **Zegar:** oryginał zwiększał `licznik` w INT 8 (18,2 Hz, `MENEGDMA.CPP: NewTime`). Domyślnie `-tick 55`. Upstream 18 ms = 3× za szybko.
+- **Dźwięk:** `sound.dat` = 183 próbki U8 mono 22222 Hz + 183×int32 długości na końcu (`MENEGDMA.CPP: LoadGlobalData`). Jeden kanał z priorytetem jak w oryginale.
+- **Muzyka:** `graf.0xx` to S3M z instrumentami **AdLib (OPL2)**, a libxmp gra ciszę. Własny odtwarzacz `osdep/s3madlib.cpp` + Nuked-OPL3 (`third_party/`, LGPL-2.1) przez `Mix_HookMusic`.
+- **Bugi:** heap overflow w `Mix_LoadWAV_RW` (SDL2_mixer 2.8, WAV 8-bit mono), więc konwersja jest własna. `i86.h`: `unsigned long` → `uint32_t`.
+- **Testy bez ekranu:** `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy POLANIE_SCRIPT="w2000 m75,57 l w3000 s q" ./polanie` (opis tokenów w `osdep/sdl2.cpp`). Dźwięk do pliku: `SDL_AUDIODRIVER=disk`.
+  Przebieg menu → kampania 1 → misja pod valgrindem: 0 błędów.
+
 ## Dalsze etapy
 - **Etap 2:** backend SDL2 + dźwięk (moje), test kompilacji na Linux x86-64.
 - **Etap 3:** CMake + workflow GitHub Actions (Win64), poprawka `struct Mem`, porządki w ostrzeżeniach.

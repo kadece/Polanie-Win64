@@ -26,7 +26,34 @@
  static void *myMusicBuf = 0;
  extern unsigned int smallVolume;
 
+ // AdLib S3M (all Polanie tracks): own OPL player hooked into the mixer
+ #include "s3madlib.h"
+ static S3MAdlib *adlib = 0;
+ static int16_t adlibBuf[4096 * 2];
+
+ static void adlibHook(void *, Uint8 *stream, int len) {
+   // mixer format is AUDIO_S16SYS stereo (menegdma-sdl2.cpp: Mix_OpenAudio)
+   int frames = len / 4;
+   int16_t *out = (int16_t *)stream;
+   int vol = (int)(smallVolume * 512 / 5);   // x2: emulated OPL output is quiet
+   while ( frames > 0 ) {
+     int n = frames > 4096 ? 4096 : frames;
+     adlib->render(adlibBuf, n);
+     for ( int i = 0; i < n * 2; i++ ) {
+       int v = (adlibBuf[i] * vol) >> 8;
+       out[i] = (int16_t)(v > 32767 ? 32767 : (v < -32768 ? -32768 : v));
+     }
+     out += n * 2;
+     frames -= n;
+   }
+ }
+
  void stopChild(void) {
+   if ( adlib ) {
+     Mix_HookMusic(0, 0);   // locks the audio device: no callback runs after this
+     delete adlib;
+     adlib = 0;
+   }
    if ( myMusic ) {
      Mix_HaltMusic();
      Mix_FreeMusic(myMusic);
@@ -37,6 +64,7 @@
  }
 
  int isChildAlive(void) {
+   if ( adlib ) return 1;
    return myMusic != 0 && Mix_PlayingMusic();
  }
 
@@ -55,6 +83,25 @@
    size_t got = myMusicBuf ? fread(myMusicBuf, 1, size, f) : 0;
    fclose(f);
    if ( !got ) { stopChild(); return; }
+
+   if ( S3MAdlib::isAdlib((const uint8_t *)myMusicBuf, got) ) {
+     int freq, channels;
+     Uint16 format;
+     Mix_QuerySpec(&freq, &format, &channels);
+     adlib = new S3MAdlib();
+     if ( !adlib->load((const uint8_t *)myMusicBuf, got, freq) ) {
+       printLog("ERROR: music %s: bad S3M\n", fn);
+       delete adlib;
+       adlib = 0;
+       stopChild();
+       return;
+     }
+     free(myMusicBuf);   // player keeps its own copy of the patterns
+     myMusicBuf = 0;
+     Mix_HookMusic(adlibHook, 0);
+     printLog("play music %s (AdLib)\n", fn);
+     return;
+   }
 
    // buffer must stay alive while the music plays
    myMusic = Mix_LoadMUSType_RW(SDL_RWFromConstMem(myMusicBuf, (int)got), MUS_MOD, 1);
