@@ -97,6 +97,8 @@
   table { border-collapse: collapse; width: 100%; margin: 8px 0; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--gold-2); font-weight: normal; }
+  pre { background: #120c07; border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
+  pre code { border: 0; padding: 0; background: none; }
   footer { border-top: 2px solid var(--line); margin-top: 40px; padding: 22px 0 40px; color: var(--muted); font-size: 15px; }
   .en { background: #160f09; border: 1px solid var(--line); padding: 14px 18px; }
 </style>
@@ -155,14 +157,44 @@
 <section id="pliki">
   <h2>Czego potrzebujesz</h2>
   <div class="box">
-    <p style="margin-top:0"><b>Pliki gry nie są częścią tego projektu</b> i nie ma ich w repozytorium. Potrzebna jest własna kopia gry <i>Polanie</i>. Program z tej strony zastępuje tylko oryginalny plik wykonywalny.</p>
+    <p style="margin-top:0"><b>Pliki gry nie są częścią tego projektu.</b> Potrzebna jest własna kopia gry. Ważne, <b>które wydanie</b>: port powstał z kodu źródłowego <b>Polanie CD (1997)</b>, więc wymaga jego danych. Samo wydanie dyskietkowe z 1996 roku <b>nie wystarczy</b>. Gra wtedy nie wystartuje i wypisze, których plików brakuje.</p>
   </div>
-  <p>Port korzysta z danych <b>wersji CD</b> (1997), bo z niej pochodzi kod źródłowy. Kilka elementów pochodzi z <b>wersji dyskietkowej</b> (1996):</p>
+
+  <h3>1. Wymagane: dane wersji CD</h3>
+  <p>Wystarczy paczka <b>„Polanie CD – wersja okrojona”</b> (<code>polanie_cd.zip</code>, 5 674 623 bajtów, około 5,4 MB). Ma wszystkie misje, bez intr i muzyki z płyty. Znajdziesz ją na stronie fanów <b>polanie.prv.pl</b>, w dziale z plikami do pobrania. Pełna płyta Polanie CD też się nada.</p>
   <table>
-    <tr><th>Z wersji CD</th><td><code>graf.dat</code>, <code>pic.dat</code>, <code>pal.dat</code>, <code>font.dat</code>, <code>setup.ini</code>, katalog <code>levels/</code>, <code>data/sound.dat</code></td></tr>
-    <tr><th>Z wersji dyskietkowej</th><td>muzyka <code>graf/graf.001</code>–<code>graf.019</code>, dźwięki <code>data/w001.dat</code>–<code>w055.dat</code>, intro <code>swiat.dat</code>; do portretów: dyskietkowe <code>graf.dat</code> i <code>pal.dat</code> pod nazwami <code>graf_fd.dat</code> i <code>pal_fd.dat</code></td></tr>
+    <tr><th>Plik</th><th>Rozmiar (bajty)</th><th>Uwagi</th></tr>
+    <tr><td><code>graf.dat</code></td><td>990 000</td><td>Ten sam rozmiar co w wersji dyskietkowej, ale inna zawartość. Port rozpoznaje, który to plik.</td></tr>
+    <tr><td><code>pic.dat</code></td><td>2 266 880</td><td>Obrazki do opowieści. Nie ma go w wersji dyskietkowej.</td></tr>
+    <tr><td><code>pal.dat</code></td><td>10 752</td><td></td></tr>
+    <tr><td><code>font.dat</code></td><td>32 326</td><td></td></tr>
+    <tr><td><code>data/sound.dat</code></td><td>3 681 170</td><td>Dźwięki i mowa jednostek.</td></tr>
+    <tr><td><code>levels/</code></td><td>30 plików</td><td><code>level.dat</code> (131 420), <code>level.ini</code>, <code>level2.ini</code>, <code>level.26</code>–<code>level.52</code></td></tr>
   </table>
-  <p>Bez plików z wersji dyskietkowej gra też działa, tylko bez muzyki, intra i portretów. Materiały o grze, w tym o jej różnych wydaniach, zebrała <a href="https://polanie.prv.pl/">strona fanów Polan</a>.</p>
+
+  <h3>2. Zalecane: kilka plików z wersji dyskietkowej (1996)</h3>
+  <p>Bez nich gra działa, ale nie ma muzyki, intra ani portretów. To pełna wersja dyskietkowa, np. <code>polanie.zip</code> (7 985 624 bajtów, około 7,6 MB) ze strony <b>polanie.prv.pl</b>. Uwaga: to archiwum instalatora z sześciu dyskietek. Trzeba je raz zainstalować w DOSBoksie: rozpakować do <code>C:\POLANIE</code> i uruchomić <code>_instaluj.bat</code>, zgodnie z dołączonym <code>readme.txt</code>. Potem skopiuj stamtąd pliki z tabeli. Zainstalowaną kopię rozpoznasz po pliku <code>swiat.dat</code> o rozmiarze 11 090 932 bajtów.</p>
+  <table>
+    <tr><th>Skopiuj z wersji dyskietkowej</th><th>Rozmiar</th><th>Do czego</th></tr>
+    <tr><td><code>graf/graf.001</code>–<code>graf.019</code></td><td>19 plików, razem 1 452 937</td><td>muzyka</td></tr>
+    <tr><td><code>data/w001.dat</code>–<code>w055.dat</code></td><td>55 plików, razem 999 758</td><td>dodatkowe dźwięki</td></tr>
+    <tr><td><code>swiat.dat</code></td><td>11 090 932</td><td>intro</td></tr>
+    <tr><td><code>graf.dat</code> → zmień nazwę na <code>graf_fd.dat</code></td><td>990 000</td><td>portrety</td></tr>
+    <tr><td><code>pal.dat</code> → zmień nazwę na <code>pal_fd.dat</code></td><td>10 752</td><td>portrety (kolory)</td></tr>
+  </table>
+  <p><b>Uważaj na nadpisywanie:</b> obie wersje mają pliki <code>graf.dat</code>, <code>pal.dat</code> i <code>font.dat</code>. W katalogu gry muszą zostać te z wersji CD. Dyskietkowe <code>graf.dat</code> i <code>pal.dat</code> trzymaj tylko pod nazwami <code>graf_fd.dat</code> i <code>pal_fd.dat</code>.</p>
+
+  <h3>Jak powinien wyglądać katalog gry</h3>
+<pre><code>Polanie\
+  polanie.exe, *.dll            ← z tej strony
+  graf.dat, pic.dat, pal.dat, font.dat, setup.ini   ← wersja CD
+  levels\level.*, level*.ini    ← wersja CD
+  data\sound.dat                ← wersja CD
+  data\w001.dat … w055.dat      ← wersja dyskietkowa
+  graf\graf.001 … graf.019      ← wersja dyskietkowa
+  swiat.dat                     ← wersja dyskietkowa
+  graf_fd.dat, pal_fd.dat       ← wersja dyskietkowa, ze zmienioną nazwą</code></pre>
+  <p>Przy starcie port sprawdza wymagane pliki i ich rozmiary. Jeśli czegoś brakuje albo plik pochodzi z innego wydania, wyświetli dokładną listę. Brakujące pliki opcjonalne zapisuje tylko w <code>polanie.log</code>.</p>
 </section>
 
 <section id="instalacja">
@@ -172,7 +204,7 @@
     <li>Uruchom <code>polanie.exe</code>. Jeśli Windows pokaże ostrzeżenie „System Windows ochronił ten komputer”, wybierz <i>Więcej informacji → Uruchom mimo to</i>. Program nie jest podpisany cyfrowo.</li>
     <li>W razie problemów obok gry powstaje plik <code>polanie.log</code> z przebiegiem działania. Przydaje się przy zgłaszaniu błędów.</li>
   </ol>
-  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.7.2.exe</code>, żeby w razie kłopotów łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
+  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.7.3.exe</code>, żeby w razie kłopotów łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
 </section>
 
 <section id="sterowanie">

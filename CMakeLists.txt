@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(polanie VERSION 0.7.2 LANGUAGES C CXX)
+project(polanie VERSION 0.7.3 LANGUAGES C CXX)
 
 # version shown in the window title, polanie.log and -h
 execute_process(COMMAND git rev-parse --short HEAD
@@ -22,6 +22,7 @@ add_executable(polanie
   osdep/menegdma-sdl2.cpp
   osdep/common.cpp
   osdep/cd-emu.cpp
+  osdep/datacheck.cpp
   osdep/s3madlib.cpp
   third_party/nuked-opl3/opl3.c
   src/main.cpp

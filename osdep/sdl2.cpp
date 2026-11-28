@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <string>
 #include "dos.h"
 
 #include <SDL.h>
@@ -50,6 +51,7 @@ static int  tickMs = 55;          // game tick length: original used the 18.2 Hz
 static bool startFullscreen = false;
 static bool aspect43 = true;      // stretch 320x200 to 4:3 like a CRT
 static bool linearFilter = false;
+static bool skipDataCheck = false;
 static int scaleMode = 0;   // F4 cycles: 0 fill window keeping 4:3, 1 stretch to window, 2 whole multiples only
 static const char *scaleNames[3] = {"fit 4:3", "stretch", "integer"};
 
@@ -86,6 +88,7 @@ bool sdl2SetOption(int argc, char *argv[], int &i) {
   if ( strcmp(argv[i], "-window") == 0 ) { startFullscreen = false; return true; }
   if ( strcmp(argv[i], "-noaspect") == 0 ) { aspect43 = false; return true; }
   if ( strcmp(argv[i], "-linear") == 0 ) { linearFilter = true; return true; }
+  if ( strcmp(argv[i], "-skipcheck") == 0 ) { skipDataCheck = true; return true; }
   if ( strcmp(argv[i], "-integer") == 0 ) { scaleMode = 2; return true; }
   if ( strcmp(argv[i], "-stretch") == 0 ) { scaleMode = 1; return true; }
   if ( strcmp(argv[i], "-tick") == 0 && i+1 < argc ) {
@@ -112,6 +115,7 @@ const char *sdl2Help(void) {
     " -linear # smooth (linear) scaling instead of sharp pixels\n"
     " -stretch # stretch to the whole window (F4 cycles fit/stretch/integer)\n"
     " -integer # scale only by whole multiples\n"
+    " -skipcheck # start even if the game data check fails\n"
     " -tick <ms> # game tick length in ms (default: 55 = original DOS timer)\n"
     " -fps <n> # screen refresh limit (default: 60)\n";
 }
@@ -808,8 +812,18 @@ static void init(void) {
 
 void myMain();
 
+std::string checkGameData(void);   // osdep/datacheck.cpp
+
 int main(int argc, char *argv[]) {
   commonInit(argc, argv);
+  if ( !skipDataCheck ) {
+    std::string msg = checkGameData();
+    if ( !msg.empty() ) {
+      printLog("datacheck failed:\n%s\n", msg.c_str());
+      SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Polanie: brak danych gry", msg.c_str(), 0);
+      return 1;
+    }
+  }
   init();
   myMain();
   printLog("end of main\n");

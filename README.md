@@ -9,7 +9,7 @@ Port polskiej strategii czasu rzeczywistego **Polanie** (MDF, 1996) na 64-bitowy
 2. Rozpakuj go **do katalogu z plikami gry** (tam, gdzie są `graf.dat`, `pal.dat`, `font.dat`, katalogi `graf/` i `data/`).
 3. Uruchom `polanie.exe`. Log z działania trafia do `polanie.log`.
 
-Pliki gry nie są częścią repozytorium – potrzebna jest własna kopia gry.
+Pliki gry nie są częścią repozytorium. Potrzebne są dane **Polanie CD (1997)**, a muzyka, intro i portrety pochodzą z wersji dyskietkowej (1996). Dokładna lista z rozmiarami: [strona projektu, „Czego potrzebujesz”](https://kadece.github.io/Polanie-Win64/#pliki). Przy starcie gra sprawdza pliki i wypisuje, czego brakuje.
 
 ## Sterowanie dodatkowe
 | Klawisz | Działanie |

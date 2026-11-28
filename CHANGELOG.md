@@ -1,5 +1,9 @@
 # Historia wersji (port Win64)
 
+## 0.7.3 (2026-11-28)
+- Sprawdzanie danych przy starcie: brak plików wersji CD albo `graf.dat` z wersji dyskietkowej daje czytelny komunikat z listą zamiast awarii w trakcie gry (`-skipcheck` pomija).
+- Strona projektu: dokładna lista potrzebnych plików z obu wydań (rozmiary, skąd je wziąć, układ katalogu).
+
 ## 0.7.2 (2026-11-28)
 - Dymek nie zasłania portretu (przesuwa się pod niego).
 - Strona projektu: `docs/` (GitHub Pages), tłumaczenie polanie.prv.pl przeniesione do `docs/polanie-prv-pl/`.
