@@ -61,7 +61,9 @@ static const char *scaleNames[4] = {"fill in missions", "fit 4:3", "stretch", "i
 int GetInGameplay(void);   // src/battle.cpp: 1 while the mission screen is shown
 
 // ---------------------------------------------------------------- video state
-static uint8_t vram[320 * 400];   // +200 lines safety area (upstream: valgrind found overwrites)
+#define SCR_MAXW 512              // widest mission view (src/image13h.h)
+extern int lineLength;            // current screen width, set by the game (320 or wider)
+static uint8_t vram[SCR_MAXW * 400];   // +200 lines safety area (upstream: valgrind found overwrites)
 static SDL_Color pal[256];
 static uint32_t pal32[256];
 static bool palChanged = true;
@@ -145,7 +147,7 @@ static void windowSize(int &w, int &h) {
 
 // where the 320x200 picture goes, in renderer output pixels (handles DPI scaling)
 static SDL_Rect gameRect(void) {
-  int ow = 320, oh = 200;
+  int ow = 320, oh = 200, gw = lineLength;
   SDL_GetRendererOutputSize(renderer, &ow, &oh);
   int lh = logicalH();
   SDL_Rect r;
@@ -154,17 +156,17 @@ static SDL_Rect gameRect(void) {
     return r;
   }
   if ( scaleMode == 3 ) {
-    int s = ow / 320;
+    int s = ow / gw;
     if ( oh / lh < s ) s = oh / lh;
     if ( s < 1 ) s = 1;
-    r.w = 320 * s;
+    r.w = gw * s;
     r.h = lh * s;
-  } else if ( ow * lh > oh * 320 ) {   // window wider than 4:3: bars left/right
+  } else if ( ow * lh > oh * gw ) {   // window wider than the picture: bars left/right
     r.h = oh;
-    r.w = oh * 320 / lh;
+    r.w = oh * gw / lh;
   } else {
     r.w = ow;
-    r.h = ow * lh / 320;
+    r.h = ow * lh / gw;
   }
   r.x = (ow - r.w) / 2;
   r.y = (oh - r.h) / 2;
@@ -172,7 +174,7 @@ static SDL_Rect gameRect(void) {
 }
 
 void DrawTooltipOverlay(unsigned char *buf);   // src/image13h.cpp
-static uint8_t overlayBuf[320 * 200];
+static uint8_t overlayBuf[SCR_MAXW * 200];
 
 static void updateScreen(bool force = false) {
   static uint32_t last = 0;
@@ -192,7 +194,7 @@ static void updateScreen(bool force = false) {
   }
 
   // tooltips go onto a copy of the screen, never into the game's own picture
-  memcpy(overlayBuf, vram, sizeof overlayBuf);
+  memcpy(overlayBuf, vram, lineLength * 200);
   DrawTooltipOverlay(overlayBuf);
 
   void *pixels;
@@ -200,8 +202,8 @@ static void updateScreen(bool force = false) {
   if ( SDL_LockTexture(texture, 0, &pixels, &pitch) == 0 ) {
     for ( int y = 0; y < 200; y++ ) {
       uint32_t *dst = (uint32_t *)((uint8_t *)pixels + y * pitch);
-      const uint8_t *src = overlayBuf + y * 320;
-      for ( int x = 0; x < 320; x++ ) dst[x] = pal32[src[x]];
+      const uint8_t *src = overlayBuf + y * lineLength;
+      for ( int x = 0; x < lineLength; x++ ) dst[x] = pal32[src[x]];
     }
     SDL_UnlockTexture(texture);
   }
@@ -209,7 +211,8 @@ static void updateScreen(bool force = false) {
   SDL_Rect dst = gameRect();
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
-  SDL_RenderCopy(renderer, texture, 0, &dst);
+  SDL_Rect srcR = {0, 0, lineLength, 200};
+  SDL_RenderCopy(renderer, texture, &srcR, &dst);
   SDL_RenderPresent(renderer);
 }
 
@@ -221,7 +224,8 @@ static void saveWindowShot(void) {
   SDL_Rect dst = gameRect();
   SDL_SetRenderDrawColor(renderer, 40, 0, 40, 255);   // purple = area outside the game picture
   SDL_RenderClear(renderer);
-  SDL_RenderCopy(renderer, texture, 0, &dst);
+  SDL_Rect srcR = {0, 0, lineLength, 200};
+  SDL_RenderCopy(renderer, texture, &srcR, &dst);
   SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormat(0, ow, oh, 32, SDL_PIXELFORMAT_ARGB8888);
   if ( sf && SDL_RenderReadPixels(renderer, 0, SDL_PIXELFORMAT_ARGB8888, sf->pixels, sf->pitch) == 0 ) {
     char fn[64];
@@ -455,10 +459,10 @@ static void updateMouse(void) {
   float fx = ww > 0 ? (float)px * ow / ww : px;
   float fy = wh > 0 ? (float)py * oh / wh : py;
   SDL_Rect r = gameRect();
-  int x = (int)((fx - r.x) * 320.0f / r.w);
+  int x = (int)((fx - r.x) * (float)lineLength / r.w);
   int y = (int)((fy - r.y) * 200.0f / r.h);
   if ( x < 0 ) x = 0;
-  if ( x > 319 ) x = 319;
+  if ( x > lineLength - 1 ) x = lineLength - 1;
   if ( y < 0 ) y = 0;
   if ( y > 199 ) y = 199;
 
@@ -488,10 +492,10 @@ void DrawTooltipOverlay(unsigned char *buf);   // src/image13h.cpp
 static void saveShot(void) {
   char fn[64];
   snprintf(fn, sizeof fn, "shot_%03d.bmp", scriptShot++);
-  static uint8_t shot[320 * 200];   // what the player sees, tooltips included
-  memcpy(shot, vram, sizeof shot);
+  static uint8_t shot[SCR_MAXW * 200];   // what the player sees, tooltips included
+  memcpy(shot, vram, lineLength * 200);
   DrawTooltipOverlay(shot);
-  SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(shot, 320, 200, 8, 320, SDL_PIXELFORMAT_INDEX8);
+  SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(shot, lineLength, 200, 8, lineLength, SDL_PIXELFORMAT_INDEX8);
   if ( !sf ) return;
   SDL_SetPaletteColors(sf->format->palette, pal, 0, 256);
   SDL_SaveBMP(sf, fn);
@@ -816,7 +820,7 @@ static void init(void) {
   if ( !renderer ) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
   SDLASSERT(renderer);
 
-  SDLASSERT(texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 320, 200));
+  SDLASSERT(texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, SCR_MAXW, 200));
 
   SDL_ShowCursor(SDL_DISABLE);   // the game draws its own cursor
   sdlReady = true;

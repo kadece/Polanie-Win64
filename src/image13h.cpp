@@ -27,7 +27,7 @@ int length[91]={5,3,5,7,7,7,7,7,5,5,7,7,3,5,3,7,7,6,7,7,7,7,7,7,7,7,3,3,9,7,9,7,
         9,8,8,8,7,7,9,8,3,6,8,7,9,8,9,7,9,8,8,7,8,9,12,8,9,8,8,8,8,7,8,
         5,7,7,7,7,7,5,7,7,3,3,6,3,9,7,7,7,7,5,7,4,7,7,11,7,7,7};
 char * myIndex[91];
-int lineLength=320;
+int lineLength=320;   // screen width in pixels (port: >320 for the wide mission view)
 extern char drive[4];
 int ClipX1=0,ClipX2=319,ClipY1=0,ClipY2=199;
 ///////////////////////////////////////////////////////////////////////
@@ -35,9 +35,9 @@ int ClipX1=0,ClipX2=319,ClipY1=0,ClipY2=199;
 ///////////////////////////////////////////////////////////////////////
 int InitVirtualScreen(void)
 {
-RealVirtualScreen=(char  *)malloc(64000);
+RealVirtualScreen=(char  *)malloc(SCR_MAXW*200);
 if(RealVirtualScreen==NULL)return 0;
-memset(RealVirtualScreen,0,64000);
+memset(RealVirtualScreen,0,SCR_MAXW*200);
 return 1;
 }
 ///////////////////////////////////////////////////////////////////////
@@ -45,7 +45,7 @@ return 1;
 ///////////////////////////////////////////////////////////////////////
 void ClearScreen13h()
 {
-    memset(VirtualScreen,0,64000);
+    memset(VirtualScreen,0,lineLength*200);
 
 }
 //////////////////////////////////////////////////////////////////////
@@ -54,7 +54,7 @@ void ClearScreen13h()
 void ShowVirtualScreen(void)
 {
 if(RealVirtualScreen==NULL)return;
-memcpy((void*)get_DOS_memory(0xA000),(void*)RealVirtualScreen,64000);
+memcpy((void*)get_DOS_memory(0xA000),(void*)RealVirtualScreen,lineLength*200);
 
 }
 ///////////////////////////////////////////////////////////////////////////
@@ -88,7 +88,7 @@ void Init13h(void)
     int386(0x10, &r, &r);
     SetScreen(0);
 printLog("before memset; %p\n", (void*)get_DOS_memory(0xA000));
-    memset((void*)get_DOS_memory(0xA000),0,64000);             
+    memset((void*)get_DOS_memory(0xA000),0,lineLength*200);             
 printLog("after memset\n");
    
 }
@@ -136,7 +136,7 @@ void SetClippingArea13h(int x1, int y1, int x2,int y2)
 ///////////////////////////////////////////////////////////////////////
 void PutPixel13h(int x,int y,int color)
 {
-    VirtualScreen[x+y*320]=(unsigned char )color;
+    VirtualScreen[x+y*lineLength]=(unsigned char )color;
 }
 
 
@@ -178,7 +178,7 @@ int LoadToScreen13h(int offset,int line)
     if(line)j=0;
     for(i=0;i<99+j;i++)
     {
-        size=fread((void*)(VirtualScreen+(line*320)+(i*320)),1,319,graphicfile);
+        size=fread((void*)(VirtualScreen+(line*lineLength)+(i*lineLength)),1,319,graphicfile);
         if(size!=319)j=2;
     }    
     
@@ -217,7 +217,7 @@ void GetImage13h(int x1,int y1,int x2,int y2,char* picture)
     picture[5]=0;
     for(j=0;j<y2-y1;j++)
     {
-       for(i=0;i<x2-x1;i++)picture[6+i+j*(x2-x1)]=VirtualScreen[i+x1+(j+y1)*320];
+       for(i=0;i<x2-x1;i++)picture[6+i+j*(x2-x1)]=VirtualScreen[i+x1+(j+y1)*lineLength];
     }
 }
 ////////////////////////////////////////////////////////////////////////
@@ -248,13 +248,13 @@ void PutImage13h(int x,int y,char *picture,int how)
         if(x+length<ClipX1||y+height<ClipY1||x>ClipX2||y>ClipY2)return;
         if(y+height>199)height=199-y;
      
-        myScreen=&VirtualScreen[(y*320)+x];
+        myScreen=&VirtualScreen[(y*lineLength)+x];
         picturePos=picture+6;
         for(j=0;j<height;j++)
         {
                 memcpy((void*)myScreen,(void*)picturePos,length);         
                 picturePos+=length;
-                myScreen+=320;
+                myScreen+=lineLength;
         }
     }
     else
@@ -287,7 +287,7 @@ void PutImage13h(int x,int y,char *picture,int how)
         }
    
         //line poczatek linii na ekranie
-        myScreen=&VirtualScreen[(y*320)+x];
+        myScreen=&VirtualScreen[(y*lineLength)+x];
         c=a+b;
         length-=c;
         for(j=0;j<height;j++)
@@ -303,7 +303,7 @@ void PutImage13h(int x,int y,char *picture,int how)
                          myScreen++;
                 }
                 picturePos+=c;
-                myScreen+=(320-length);
+                myScreen+=(lineLength-length);
         }
     }    
 }
@@ -350,7 +350,7 @@ void PutImageChange13h(int x,int y,char *picture,int how,char c1,char c2)
     }
     c=a+b;
     length-=c;
-    myScreen=&VirtualScreen[(y*320)+x];//line poczatek linii na ekranie
+    myScreen=&VirtualScreen[(y*lineLength)+x];//line poczatek linii na ekranie
     for(j=0;j<height;j++)
     {
             for(int i=0;i<length;i++)
@@ -371,7 +371,7 @@ void PutImageChange13h(int x,int y,char *picture,int how,char c1,char c2)
                      picturePos++;       
                      myScreen++;
             }
-            myScreen+=320-length;
+            myScreen+=lineLength-length;
             picturePos+=c;       
     }
     
@@ -417,7 +417,7 @@ void PutImageChangeInverse13h(int x,int y,char  *picture,int how,char c1,char c2
     }
     c=a+b;
     length-=c;
-    myScreen=&VirtualScreen[(y*320)+x];//line poczatek linii na ekranie
+    myScreen=&VirtualScreen[(y*lineLength)+x];//line poczatek linii na ekranie
     picturePos+=length+b-1;
     for(j=0;j<height;j++)
     {
@@ -440,7 +440,7 @@ void PutImageChangeInverse13h(int x,int y,char  *picture,int how,char c1,char c2
                      myScreen++;    
                      
             }
-            myScreen+=320-length;
+            myScreen+=lineLength-length;
             picturePos+=(length+length+c);        
     }
         
@@ -666,7 +666,7 @@ while(*text!=NULL)
        PutImageChange13h(x,y,letter,1,255,colour1);
      }
      x=x+length[znak-32]-1;
-     if(x>320)return;
+     if(x>lineLength)return;
      if(!textFast)
      {
          if(kbhit())
@@ -1003,7 +1003,7 @@ static void DrawPortrait(unsigned char *buf,int nr)
             unsigned char c;
             if(x<0||y<0||x==PORTRAIT_W||y==PORTRAIT_H)c=1;
             else c=portraits[nr][y*PORTRAIT_W+x];
-            buf[(y0+y)*320+x0+x]=c;
+            buf[(y0+y)*lineLength+x0+x]=c;
         }
 }
 
@@ -1024,7 +1024,7 @@ void DrawTooltipOverlay(unsigned char *buf)
     char *saveScreen=VirtualScreen;
     int c1=ClipX1,c2=ClipX2,c3=ClipY1,c4=ClipY2;
     VirtualScreen=(char*)buf;
-    ClipX1=0;ClipX2=319;ClipY1=0;ClipY2=199;
+    ClipX1=0;ClipX2=lineLength-1;ClipY1=0;ClipY2=199;
 
     int x=mouse.X-w-10;            // panel is on the right: show to the left of the cursor
     if(x<3)x=mouse.X+12;

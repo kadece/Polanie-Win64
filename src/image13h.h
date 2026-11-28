@@ -4,6 +4,10 @@
 #ifndef __lida13h_H
 #define __lida13h_H
 
+// port: screen buffers are allocated for the widest mission view
+#define SCR_MAXW 512
+extern int lineLength;   // current screen width (320, or more in the wide mission view)
+
 // SIZE-ROZMIAR MAPY BITOWEJ
 // MAP:[size,length,height,....data.....]
 //     [  2 ,   2  ,   2  ,   size-6    ]
