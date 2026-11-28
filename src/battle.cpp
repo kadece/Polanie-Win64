@@ -223,10 +223,9 @@ struct TooltipBlock{TooltipBlock(){tooltipBlock++;ScreenNarrowPush();}~TooltipBl
 // 11 px left frame + viewW*16 px of map + 53 px panel. 16 tiles = original 320.
 int osWideScreenWidth(void);
 int osTakeLayoutChange(void);
-void SetWideView(int on)
+int WideTargetWidth(void)
 {
     int w=320;
-    if(on)
     {
         int tiles=(osWideScreenWidth()-64+8)/16;
         if(tiles<16)tiles=16;
@@ -234,8 +233,12 @@ void SetWideView(int on)
         if(64+16*tiles>SCR_MAXW)tiles=(SCR_MAXW-64)/16;
         w=64+16*tiles;
     }
+    return w;
+}
+void SetWideView(int on)
+{
+    int w=on?WideTargetWidth():320;
     int vw=(w-64)/16;
-    printLog("SetWideView(%d): width %d (depth %d)\n",on,w,narrowDepth);
     if(narrowDepth){savedLineLength=w;savedPanelX=w-320;savedViewW=vw;return;}
     lineLength=w;panelX=w-320;viewW=vw;
     SetClippingArea13h(0,0,lineLength-1,199);
@@ -461,7 +464,10 @@ Msg.ddzwiek=0;
 tooltipActive=1;
 do
 {
-    if(osTakeLayoutChange())   // port: window resized / F4 - rebuild the mission layout
+    // port: window resized / fullscreen / F4 - rebuild the mission layout. The
+    // size is compared every frame: resize events can come late (or not at all)
+    // when switching to fullscreen.
+    if(osTakeLayoutChange()||(!narrowDepth&&WideTargetWidth()!=lineLength))
     {
         ShowBackground();
         mySelect.IFF=2;
@@ -922,7 +928,7 @@ if(mouse.X>PX(306)){mouse.X=PX(311);M=11;if(ScreenX==MaxX-viewW-1)M=12;}
 
 if(zaznaczanie)
 {
-    if(mouse.X>261)mouse.X=261;
+    if(mouse.X>PX(261))mouse.X=PX(261);
     if(mouse.Y>192-7)mouse.Y=192-7;
     if(mouse.Y<10)mouse.Y=10;
     if(mouse.X<12)mouse.X=12;
@@ -1216,7 +1222,7 @@ if(mouse.Button==1&&!ile0&&zaznaczanie)
         rx2=mouse.X-2;
         ry2=mouse.Y;
         if(rx2<12)rx2=12;
-        if(rx2>260)rx2=260;
+        if(rx2>PX(260))rx2=PX(260);
         if(ry2<9)ry2=9;
         if(ry2>188)ry2=188;
         RefreshScreen();

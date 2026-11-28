@@ -1937,7 +1937,7 @@ if(visible)
         if(dy>0)yr-=7;
         if(dx>0)xr-=8;
     }
-    if(xr>0&&xr<282&&yr>0&&yr<194){}
+    if(xr>0&&xr<PX(282)&&yr>0&&yr<194){}   // port: wide view
     else visible=0;
 }
 if(typ)

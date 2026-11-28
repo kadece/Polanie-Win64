@@ -1,5 +1,10 @@
 # Historia wersji (port Win64)
 
+## 0.9.1 (2026-11-28)
+- Szeroki widok: postacie w prawej, dodanej części mapy bywały niewidoczne (stary limit rysowania `xr<282`). Działały i walczyły, ale nie było ich widać.
+- Szeroki widok: zaznaczanie ramką myszy było obcięte do lewych 260 pikseli. Teraz obejmuje całą mapę.
+- Pełny ekran / zmiana okna: układ misji sprawdzany co klatkę, a nie tylko po zdarzeniu zmiany rozmiaru (to przy przejściu na pełny ekran bywało spóźnione i szeroki widok włączał się dopiero po przełączeniu okna).
+
 ## 0.9.0 (2026-11-28)
 - Szeroki widok misji: na ekranie panoramicznym gra pokazuje szerszy wycinek mapy zamiast rozciągać obraz. Szerokość liczona z kształtu okna, w całych polach: 16:9 → 432 px (23 pola zamiast 16), 16:10 → 384, 21:9 → 512, 4:3 → klasyczne 320. Panel przy prawej krawędzi, ramka i minimapa dopasowane. Menu, opcje, zapis i opowieści w trakcie misji zostają w 320.
 - Zmiana rozmiaru okna lub F4 w trakcie misji przebudowuje układ.
