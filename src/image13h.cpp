@@ -1032,6 +1032,8 @@ void DrawTooltipOverlay(unsigned char *buf)
     int y=mouse.Y-4;
     if(y<3)y=3;
     if(y>186)y=186;
+    // don't cover the portrait (264-32..264 x 10..31): go below it
+    if(GetPortrait()>=0&&x+w+3>=264-PORTRAIT_W-1&&y-2<=PORTRAIT_H+11)y=PORTRAIT_H+14;
 
     Bar13h(x-3,y-2,x+w+3,y+11,1);
     Rectangle13h(x-3,y-2,x+w+3,y+11,255);

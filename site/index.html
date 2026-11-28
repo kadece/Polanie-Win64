@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polanie – port na Windows 64-bit</title>
+<meta name="description" content="Polanie (1996), klasyczna polska strategia czasu rzeczywistego, przeniesiona na współczesny Windows 64-bit na bazie oryginalnego kodu źródłowego.">
+<style>
+  :root {
+    --bg: #1b130c;
+    --panel: #2a1d12;
+    --wood: #4a311c;
+    --line: #6b4a2b;
+    --text: #efe3cf;
+    --muted: #bda98c;
+    --gold: #e0a84a;
+    --gold-2: #f3c873;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 Georgia, "Times New Roman", serif;
+  }
+  a { color: var(--gold-2); }
+  a:hover { color: #fff; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+  header.hero {
+    background:
+      linear-gradient(180deg, rgba(27,19,12,.35), rgba(27,19,12,1)),
+      repeating-linear-gradient(90deg, #3b2716 0 46px, #33210f 46px 48px);
+    border-bottom: 2px solid var(--line);
+    padding: 56px 0 40px;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 8vw, 76px);
+    margin: 0;
+    letter-spacing: .04em;
+    color: var(--gold);
+    text-shadow: 0 3px 0 #000, 0 0 24px rgba(224,168,74,.25);
+  }
+  .hero p.lead { font-size: 20px; max-width: 640px; color: var(--text); margin: 10px 0 24px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block;
+    padding: 11px 20px;
+    border: 2px solid var(--gold);
+    border-radius: 3px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #1b130c;
+    background: var(--gold);
+  }
+  .btn.ghost { background: transparent; color: var(--gold-2); }
+  .btn:hover { background: var(--gold-2); color: #1b130c; }
+  .note { color: var(--muted); font-size: 15px; margin-top: 12px; }
+
+  section { padding: 36px 0 8px; }
+  h2 {
+    font-size: 28px;
+    color: var(--gold);
+    margin: 0 0 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  h3 { color: var(--gold-2); margin: 22px 0 6px; font-size: 19px; }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 8px; }
+  figure img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+  figcaption { font-size: 14px; color: var(--muted); padding: 6px 2px 0; }
+
+  ul.features { padding-left: 20px; }
+  ul.features li { margin: 6px 0; }
+  ul.features b { color: var(--gold-2); }
+
+  .box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--gold);
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  ol.steps li { margin: 8px 0; }
+  code, kbd {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 15px;
+    background: #120c07;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: #f6dfb3;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--gold-2); font-weight: normal; }
+  footer { border-top: 2px solid var(--line); margin-top: 40px; padding: 22px 0 40px; color: var(--muted); font-size: 15px; }
+  .en { background: #160f09; border: 1px solid var(--line); padding: 14px 18px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Polanie</h1>
+    <p class="lead">Klasyczna polska strategia czasu rzeczywistego z 1996 roku, przeniesiona na współczesny <b>Windows 64-bit</b>. Bez DOSBoksa, na oryginalnym kodzie źródłowym gry.</p>
+    <div class="buttons">
+      <a class="btn" href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">Pobierz najnowszą wersję (.zip)</a>
+      <a class="btn ghost" href="https://github.com/kadece/Polanie-Win64">Kod źródłowy na GitHubie</a>
+    </div>
+    <p class="note">Paczka zawiera sam program. Do gry potrzebna jest własna kopia plików gry, opis niżej.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <div class="gallery">
+    <figure><img src="img/misja.png" alt="Misja: mapa, jednostki, portret zaznaczonej postaci i dymek z opisem przycisku" loading="lazy"><figcaption>Misja z portretem zaznaczonej postaci i dymkiem z opisem przycisku.</figcaption></figure>
+    <figure><img src="img/menu.png" alt="Menu główne gry" loading="lazy"><figcaption>Menu główne.</figcaption></figure>
+    <figure><img src="img/kampanie.png" alt="Wybór kampanii" loading="lazy"><figcaption>Wybór jednej z sześciu kampanii.</figcaption></figure>
+    <figure><img src="img/opowiesc.png" alt="Opowieść przed misją" loading="lazy"><figcaption>Opowieść przed misją (można ją pominąć).</figcaption></figure>
+    <figure><img src="img/intro.png" alt="Intro ze Światowidem" loading="lazy"><figcaption>Intro z wersji dyskietkowej.</figcaption></figure>
+    <figure><img src="img/opcje.png" alt="Ekran opcji" loading="lazy"><figcaption>Opcje: dźwięk, muzyka, szybkość gry.</figcaption></figure>
+  </div>
+</section>
+
+<section id="o-projekcie">
+  <h2>O projekcie</h2>
+  <p><i>Polanie</i> to strategia czasu rzeczywistego stworzona przez studio MDF i wydana w 1996 roku. Gra była napisana dla DOS-a, więc dziś działa tylko w emulatorze, a tam jest niezbyt grywalna: za szybka albo za wolna, z kłopotami z myszą i dźwiękiem.</p>
+  <p>Ten projekt przenosi grę na Windows 64-bit na bazie <b>oryginalnego kodu źródłowego wersji Polanie CD</b>, udostępnionego jako public domain przez społeczność fanów. Logika gry jest oryginalna. Wymieniona została warstwa, która rozmawiała ze sprzętem z lat 90.: karta VGA, mysz, zegar, Sound Blaster i odtwarzacz CD.</p>
+</section>
+
+<section id="nowosci">
+  <h2>Co dodano i poprawiono</h2>
+  <ul class="features">
+    <li><b>Okno i pełny ekran.</b> Obraz 320×200 skalowany przez kartę graficzną, wypełnia okno z zachowaniem proporcji 4:3. Działa poprawnie przy skalowaniu Windows (125%, 150%). <kbd>Alt</kbd>+<kbd>Enter</kbd> lub <kbd>F11</kbd> przełącza pełny ekran, <kbd>F4</kbd> tryb skalowania.</li>
+    <li><b>Właściwe tempo.</b> Zegar gry chodzi jak w DOS-ie (18,2 tyknięcia na sekundę). Poprzedni port działał około 3× za szybko. Najwyższa szybkość gry to 2× normalnej, a nie „tyle, ile da procesor”.</li>
+    <li><b>Muzyka AdLib.</b> Utwory gry to moduły S3M na syntezator FM. Gra odtwarza je przez emulator układu OPL (Nuked-OPL3), tak jak brzmiały na kartach dźwiękowych z epoki.</li>
+    <li><b>Dźwięki i mowa jednostek</b> z pliku <code>sound.dat</code> wersji CD, z oryginalnym priorytetem odtwarzania.</li>
+    <li><b>Polskie napisy</b> zgodne z oryginałem. Poprzedni port zastąpił je angielskimi, które nakładały się na napisy wtopione w grafikę.</li>
+    <li><b>Dymki na przyciskach.</b> Po najechaniu kursorem widać, co robi przycisk, np. „Utwórz krowę (450 mleka)”.</li>
+    <li><b>Portrety jednostek i budynków</b> z wersji dyskietkowej, usunięte w wersji CD, wróciły w rogu mapy.</li>
+    <li><b>Intro</b> (animacja ze Światowidem z wersji dyskietkowej) z muzyką. Intro i opowieści przed misjami można pominąć klawiszem lub kliknięciem.</li>
+    <li><b>Stabilność.</b> Naprawione awarie (m.in. przy starcie kampanii i wczytywaniu dźwięków), sprawdzone narzędziem Valgrind. Zapisy gry mają ten sam format co w wersji DOS.</li>
+    <li><b>Oszczędność energii.</b> Gra nie zajmuje już całego rdzenia procesora (około 17% zamiast 90%).</li>
+  </ul>
+</section>
+
+<section id="pliki">
+  <h2>Czego potrzebujesz</h2>
+  <div class="box">
+    <p style="margin-top:0"><b>Pliki gry nie są częścią tego projektu</b> i nie ma ich w repozytorium. Potrzebna jest własna kopia gry <i>Polanie</i>. Program z tej strony zastępuje tylko oryginalny plik wykonywalny.</p>
+  </div>
+  <p>Port korzysta z danych <b>wersji CD</b> (1997), bo z niej pochodzi kod źródłowy. Kilka elementów pochodzi z <b>wersji dyskietkowej</b> (1996):</p>
+  <table>
+    <tr><th>Z wersji CD</th><td><code>graf.dat</code>, <code>pic.dat</code>, <code>pal.dat</code>, <code>font.dat</code>, <code>setup.ini</code>, katalog <code>levels/</code>, <code>data/sound.dat</code></td></tr>
+    <tr><th>Z wersji dyskietkowej</th><td>muzyka <code>graf/graf.001</code>–<code>graf.019</code>, dźwięki <code>data/w001.dat</code>–<code>w055.dat</code>, intro <code>swiat.dat</code>; do portretów: dyskietkowe <code>graf.dat</code> i <code>pal.dat</code> pod nazwami <code>graf_fd.dat</code> i <code>pal_fd.dat</code></td></tr>
+  </table>
+  <p>Bez plików z wersji dyskietkowej gra też działa, tylko bez muzyki, intra i portretów. Materiały o grze, w tym o jej różnych wydaniach, zebrała <a href="https://polanie.prv.pl/">strona fanów Polan</a>.</p>
+</section>
+
+<section id="instalacja">
+  <h2>Instalacja</h2>
+  <ol class="steps">
+    <li>Pobierz <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">najnowszą wersję</a> i rozpakuj ją <b>do katalogu z plikami gry</b> (tam, gdzie leżą <code>graf.dat</code> i <code>pal.dat</code>).</li>
+    <li>Uruchom <code>polanie.exe</code>. Jeśli Windows pokaże ostrzeżenie „System Windows ochronił ten komputer”, wybierz <i>Więcej informacji → Uruchom mimo to</i>. Program nie jest podpisany cyfrowo.</li>
+    <li>W razie problemów obok gry powstaje plik <code>polanie.log</code> z przebiegiem działania. Przydaje się przy zgłaszaniu błędów.</li>
+  </ol>
+  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.7.2.exe</code>, żeby w razie kłopotów łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
+</section>
+
+<section id="sterowanie">
+  <h2>Sterowanie</h2>
+  <table>
+    <tr><th>Mysz</th><td>Jak w oryginale: lewy przycisk zaznacza, prawy wydaje rozkaz. Dosunięcie kursora do krawędzi przewija mapę (także w oknie).</td></tr>
+    <tr><th><kbd>Alt</kbd>+<kbd>Enter</kbd>, <kbd>F11</kbd></th><td>pełny ekran / okno</td></tr>
+    <tr><th><kbd>F4</kbd></th><td>skalowanie: dopasuj 4:3 / rozciągnij / tylko całkowite powiększenie</td></tr>
+    <tr><th><kbd>F2</kbd>, <kbd>F3</kbd></th><td>mniejsze / większe okno</td></tr>
+    <tr><th><kbd>+</kbd>, <kbd>-</kbd></th><td>szybkość gry</td></tr>
+    <tr><th><kbd>M</kbd></th><td>mapa</td></tr>
+    <tr><th><kbd>S</kbd>, <kbd>C</kbd>, <kbd>Spacja</kbd></th><td>stój, czar, drugi czar (dla zaznaczonej postaci)</td></tr>
+    <tr><th><kbd>Esc</kbd>, klik</th><td>pomija intro i opowieści</td></tr>
+  </table>
+  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-fullscreen</code>, <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
+</section>
+
+<section id="jak-to-dziala">
+  <h2>Jak to działa</h2>
+  <p>Gra z 1996 roku rozmawiała bezpośrednio ze sprzętem: pisała do pamięci karty VGA, programowała paletę przez porty, czytała mysz przez przerwanie DOS-a i liczyła czas w przerwaniu zegara. Port zostawia tę logikę bez zmian i podstawia pod nią nowoczesną warstwę na bibliotece <a href="https://www.libsdl.org/">SDL2</a>:</p>
+  <ul class="features">
+    <li><b>Ekran:</b> bufor 320×200 z paletą 256 kolorów trafia co klatkę do tekstury skalowanej przez kartę graficzną.</li>
+    <li><b>Mysz, klawiatura, zegar:</b> emulowane wywołania DOS-a i BIOS-u, z zachowaniem oryginalnych kodów klawiszy i rytmu 18,2 Hz.</li>
+    <li><b>Dźwięk:</b> próbki 8-bitowe przeliczane na współczesny format. Muzyka FM przez emulowany układ Yamaha OPL.</li>
+    <li><b>Animacje:</b> odtwarzacz FLI/FLC rozszerzony o format używany przez intro.</li>
+    <li><b>Testy:</b> gra potrafi przejść sama skryptem przez menu i misję bez ekranu. W ten sposób testowane są zmiany, a wersja dla Windows budowana jest automatycznie na GitHubie.</li>
+  </ul>
+</section>
+
+<section id="podziekowania">
+  <h2>Podziękowania i licencje</h2>
+  <ul class="features">
+    <li><b>Polanie</b>: MDF, wydawca USER (1996). Prawa do gry i jej danych należą do ich właścicieli.</li>
+    <li><b>Kod źródłowy Polan CD</b> udostępniony jako public domain przez społeczność fanów (<a href="https://polanie.prv.pl/">polanie.prv.pl</a>).</li>
+    <li><b>polanie-game</b>, Thomas Strasser: pierwsze uruchomienie kodu na współczesnych systemach (<a href="https://sourceforge.net/projects/polanie-game/">SourceForge</a>).</li>
+    <li><b>Nuked-OPL3</b>, nukeykt: emulator układu OPL (LGPL 2.1).</li>
+    <li><b>SDL2</b> i <b>SDL2_mixer</b> (licencja zlib).</li>
+  </ul>
+</section>
+
+<section id="english">
+  <div class="en">
+    <h3 style="margin-top:0">In English</h3>
+    <p style="margin:0"><i>Polanie</i> (1996) is a classic Polish real-time strategy game. This project ports it to 64-bit Windows from the original <i>Polanie CD</i> source code, replacing the DOS hardware layer with SDL2: correct DOS timing, AdLib music through an OPL emulator, unit speech and sound effects, crisp scaling, tooltips, restored portraits and the floppy edition's intro. You need your own copy of the game data; unzip the <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">latest build</a> into the game folder and run <code>polanie.exe</code> (use <code>-en</code> for English labels with the translated graphics of the polanie-game project).</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Projekt hobbystyczny, niezwiązany z autorami ani wydawcą gry. Kod portu: <a href="https://github.com/kadece/Polanie-Win64">github.com/kadece/Polanie-Win64</a>.
+  </div>
+</footer>
+
+</body>
+</html>
