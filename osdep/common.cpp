@@ -15,6 +15,7 @@ bool logPlaySample = false;
 extern const char *musicPlayProg;
 extern const char *musicPlayFnFmt;
 const char *videoOpt = 0;
+bool langEn = false;   // src/lang.h: texts drawn by the code
 #ifdef USE_SDL2
 bool sdl2SetOption(int argc, char *argv[], int &i); // osdep/sdl2.cpp
 const char *sdl2Help(void);
@@ -144,7 +145,11 @@ int myFclose(FILE *stream) {
 int LoadGame2(const char *fn);
 extern char skroller;
 extern int speed;
+#ifdef USE_SDL2
+int myScale = 0;   // 0 = largest integer scale that fits the desktop (osdep/sdl2.cpp)
+#else
 int myScale = 2;
+#endif
 extern int myFadeSpeed;
 
 void commonInit(int argc, char *argv[]) {
@@ -166,6 +171,8 @@ Usage:
              " -no-xbrz # disable xbrz scaling\n"
              " -card <video-option> #\n"
              " -music-play-prog <progname> # program to start to play music (default: %s)\n"
+             " -pl # Polish texts (default; original Polanie CD graphics)\n"
+             " -en # English texts (for the translated graf.dat of polanie-game)\n"
              " -music-play-fn-fmt <format> # filename format to play music file (default: %s)\n"
 #ifdef _WIN32
              "NOTE: see polanie.log for log messages\n"
@@ -201,8 +208,10 @@ Usage:
     } else if ( strcmp(argv[i], "-scale") == 0 ) {
       i++;
       myScale = atoi(argv[i]);
+#ifndef USE_SDL2
       if ( !myScale ) myScale = 2;
       myFadeSpeed = 4*myScale;
+#endif
 
     } else if ( strcmp(argv[i], "-scroll") == 0 ) {
       i++;
@@ -230,6 +239,10 @@ Usage:
       }
       */
 
+    } else if ( strcmp(argv[i], "-en") == 0 ) {
+      langEn = true;
+    } else if ( strcmp(argv[i], "-pl") == 0 ) {
+      langEn = false;
 #ifdef USE_SDL2
     } else if ( sdl2SetOption(argc, argv, i) ) {
       // handled by the SDL2 backend

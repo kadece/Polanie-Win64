@@ -5,6 +5,7 @@
 /////////////////////////////////////////////////////////////////////
 
 #include <malloc.h>
+#include "lang.h"
 extern int lastBiosKey; // osdep
 #include <conio.h>
 #include <dos.h>
@@ -89,6 +90,7 @@ void Haslo(char*,char);
 int GetMemory(void);
 //=========================================
 extern void PressButton(int,int);
+extern int textFast,textAbort; // image13h.cpp
 // ====== Ciala funkcji ===================
 
 int GetMemory(void)
@@ -987,7 +989,7 @@ void ShowPanel(int iff,int co,int max,int food,int button)  //kto 0-oni 1-myb 2-
 void ShowMainMenu(void)
 {
 int Ty[3]={55,95,135};
-char *txt[3]={"New Scenario","Load game","Quit game"};
+char *txt[3]={"New Scenario",TR("Wczytaj gr$","Load game"),TR("Koniec gry","Quit game")};
 
 printLog("ShowMainMenu\n");
 DownPalette(1);
@@ -999,6 +1001,9 @@ ShowPicture(17,100);
 //ShowPicture(26,100);
 //LoadExtendedPalette(11);
 
+// the original CD graphics already contain the Polish labels; the English
+// overlay is only for the polanie-game graf.dat with the text removed
+if(langEn)
 for(char i=0;i<3;i++)
     {
     CenterText13h(29,Ty[i]-1,29+100,Ty[i]+13,txt[i],1);
@@ -1016,7 +1021,7 @@ RisePalette(0);
 void ShowSubMenu(void)
 {
 int Ty[5]={33,60,90,117,145};
-char *txt[5]={"Save game","Load game","Restart Mission","Resume Game","Quit game"};
+char *txt[5]={TR("Zapisz gr$","Save game"),TR("Wczytaj gr$","Load game"),TR("Powt%rz wypraw$","Restart Mission"),TR("Powr%t do gry","Resume Game"),TR("Koniec gry","Quit game")};
 
 
 DownPalette(1);
@@ -1043,7 +1048,7 @@ void ShowEndMenu(void)
 {
 int Ty[5]={33,60,90,117,145};
 //char *txt[5]={" "," "," ","Ja","Nein"};
-char *txt[5]={"","","Quit game ?","Yes","No"};
+char *txt[5]={"","",TR("Koniec gry ?","Quit game ?"),TR("Tak","Yes"),TR("Nie","No")};
 
 DownPalette(1);
 LoadExtendedPalette(1);
@@ -1164,6 +1169,8 @@ do
 }while(mouse.GetMsg13h());
 mouse.Key=0;
 endd=0;
+textFast=0;
+textAbort=0;
 do
     {
     do
@@ -1185,6 +1192,7 @@ do
         mouse.GetMsg13h();
     if((mouse.Key&&lastBiosKey==283))endd=1;  //esc
     if(mouse.Key==27)endd=1;  //esc
+    if(textAbort){endd=1;mouse.Key=283;}  // Esc while typing: skip the waiting too
     }
 
 while(!endd&&line[k-1]!='~');

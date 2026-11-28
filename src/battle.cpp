@@ -1,4 +1,5 @@
 #include "shar.h"
+#include "lang.h"
 //#define bez_zegara
 // to wyciac jak tylko zalozymy obsluge zegara zwiekszajaca licznik
 #include <stdlib.h>
@@ -640,13 +641,13 @@ if(showAll)
     {
         switch(mouseCommand)
         {
-            case 2:OutText13h(80,23,"Build road",White);break;
-            case 3:OutText13h(80,23,"Build palisade",White);break;
-            case 4:OutText13h(80,23,"Build barn",White);break;
-            case 5:OutText13h(80,23,"Build hunters hut",White);break;
-            case 6:OutText13h(80,23,"Build priests hut",White);break;
-            case 7:OutText13h(80,23,"Build fighter's hut",White);break;
-            case 8:OutText13h(80,23,"Build knight's hut",White);break;
+            case 2:OutText13h(80,23,TR("Budowa drogi","Build road"),White);break;
+            case 3:OutText13h(80,23,TR("Budowa palisady","Build palisade"),White);break;
+            case 4:OutText13h(80,23,TR("Budowa obory","Build barn"),White);break;
+            case 5:OutText13h(80,23,TR("Budowa chaty drwali i my*liwych","Build hunters hut"),White);break;
+            case 6:OutText13h(80,23,TR("Budowa chaty kap`an%w","Build priests hut"),White);break;
+            case 7:OutText13h(80,23,TR("Budowa chaty woj%w","Build fighter's hut"),White);break;
+            case 8:OutText13h(80,23,TR("Budowa chaty rycerza","Build knight's hut"),White);break;
           /*  case 2:OutText13h(49,24,"Weg bauen",1);OutText13h(50,23,"Weg bauen",White);break;
             case 3:OutText13h(49,24,"Zaun bauen",1);OutText13h(50,23,"Zaun bauen",White);break;
             case 4:OutText13h(49,24,"Scheune bauen",1);OutText13h(50,23,"Scheune bauen",White);break;
@@ -661,12 +662,12 @@ if(showAll)
     {
         switch(selectB->type)
         {
-            case 1:OutText13h(81,12,"Main building",1);OutText13h(80,12,"Main building",LightGray);break;
-            case 2:OutText13h(81,12,"Game reserve",1);OutText13h(80,12,"Game reserve",LightGray);break;
-            case 3:OutText13h(81,12,"Hunter's hut",1);OutText13h(80,12,"Hunter's hut",LightGray);break;
-            case 4:OutText13h(81,12,"Priest's hut",1);OutText13h(80,12,"Priest's hut",LightGray);break;
-            case 5:OutText13h(81,12,"Fighter's hut",1);OutText13h(80,12,"Fighter's hut",LightGray);break;
-            case 6:OutText13h(81,12,"Knight's hut",1);OutText13h(80,12,"Knight's hut",LightGray);break;
+            case 1:OutText13h(81,12,TR("Budynek g`%wny","Main building"),1);OutText13h(80,12,TR("Budynek g`%wny","Main building"),LightGray);break;
+            case 2:OutText13h(81,12,TR("  Obora","Game reserve"),1);OutText13h(80,12,TR("  Obora","Game reserve"),LightGray);break;
+            case 3:OutText13h(81,12,TR("Chata drwali i my*liwych","Hunter's hut"),1);OutText13h(80,12,TR("Chata drwali i my*liwych","Hunter's hut"),LightGray);break;
+            case 4:OutText13h(81,12,TR("Chata kap`an%w","Priest's hut"),1);OutText13h(80,12,TR("Chata kap`an%w","Priest's hut"),LightGray);break;
+            case 5:OutText13h(81,12,TR("Chata woj%w","Fighter's hut"),1);OutText13h(80,12,TR("Chata woj%w","Fighter's hut"),LightGray);break;
+            case 6:OutText13h(81,12,TR("Chata rycerza","Knight's hut"),1);OutText13h(80,12,TR("Chata rycerza","Knight's hut"),LightGray);break;
 
            /* case 1:OutText13h(49,13,"Hauptgeb[ude",1);OutText13h(50,12,"Hauptgeb[ude",FontColor);break;
             case 2:OutText13h(49,13," Scheune",1);OutText13h(50,12," Scheune",FontColor);break;
@@ -1304,7 +1305,7 @@ if((mouse.Key=='s')||mouse.MWindow(274,20,295,35))
         Cmd[master].nrb=mySelect.nrb;
         Cmd[master].nrm=mySelect.nrm;
         //strcpy(Msg.msg,"Stehe !");
-        strcpy(Msg.msg,"Stop$ !");
+        strcpy(Msg.msg,TR("Stoj$ !","Stop$ !"));
         if(!selectM->type==8)strcpy(Msg.msg,"GROARRR !");
         if(!selectM->type==9)strcpy(Msg.msg,"Ssssss...");
         Msg.licznik=20;
@@ -1314,7 +1315,7 @@ if((mouse.Key=='s')||mouse.MWindow(274,20,295,35))
         {
               kk=177;
 
-              strcpy(Msg.msg,"Stand !");
+              strcpy(Msg.msg,TR("Stoimy !","Stand !"));
               if(selectM->type>7){kk=0;strcpy(Msg.msg," ");}
         }
         Msg.X=ScreenX;Msg.Y=ScreenY;
@@ -1468,7 +1469,7 @@ if(((mouse.Button==1&&ile0)||(mouse.Button==2&&ile1))&&(mouse.MWindow(11,8,266,1
                       kk=171;
                       if(selectM->type>7)kk=0;
                       //strcpy(Msg.msg,"Wir gehen !");
-                      strcpy(Msg.msg,"Go !");
+                      strcpy(Msg.msg,TR("Idziemy !","Go !"));
                 }
                 else
                 {
@@ -1495,7 +1496,7 @@ if(((mouse.Button==1&&ile0)||(mouse.Button==2&&ile1))&&(mouse.MWindow(11,8,266,1
                 Cmd[master].x=x;
                 Cmd[master].y=y;
                 //if(selectM->type)strcpy(Msg.msg,"in den Kampf!");
-                if(selectM->type)strcpy(Msg.msg,"Attack !!!");
+                if(selectM->type)strcpy(Msg.msg,TR("Do ataku !!!","Attack !!!"));
                 if(!selectM->type)strcpy(Msg.msg,"MUUUU !");
                 if(!selectM->type==8)strcpy(Msg.msg,"GROARRR !");
                 if(!selectM->type==9)strcpy(Msg.msg,"Ssssss...");
@@ -1532,7 +1533,7 @@ if(((mouse.Button==1&&ile0)||(mouse.Button==2&&ile1))&&(mouse.MWindow(11,8,266,1
                 Cmd[master].x=x;
                 Cmd[master].y=y;
 
-                if(selectM->type)strcpy(Msg.msg,"Work !");
+                if(selectM->type)strcpy(Msg.msg,TR("Do pracy !","Work !"));
                 Msg.licznik=20;
                 /////////////////
                 Msg.count=11;
@@ -2450,7 +2451,7 @@ if(level<26)
 }
 drzewa0=drzewa+256+512;
 placeG[xleczenie][yleczenie]=256;
-strcpy(Msg.msg,"Let's start!");
+strcpy(Msg.msg,TR("Zaczynajmy !","Let's start!"));
 Msg.licznik=50;
 Msg.dzwiek=0;
 }
@@ -2576,17 +2577,17 @@ for(i=1;i<3;i++)
     if(lancuch[0]!=NULL)PutImage13h(224,YY[i],lancuch[0],0);
 }
 //*
-OutText13h(19,9,"Speech                                 Utw%",1);
-OutText13h(19,42,"Sounds",1);
-OutText13h(19,76,"Music",1);
-OutText13h(19,108,"Scrolling speed",1);
-OutText13h(19,142,"Game speed",1);
+OutText13h(19,9,TR("Mowa                                   Utw%r","Speech                                 Utw%"),1);
+OutText13h(19,42,TR("Dzwi$ki","Sounds"),1);
+OutText13h(19,76,TR("Muzyka","Music"),1);
+OutText13h(19,108,TR("Szybkosc przewijania","Scrolling speed"),1);
+OutText13h(19,142,TR("Szybkosc gry","Game speed"),1);
 
-OutText13h(20,9,"Speech                                 Utw%",kolorTekstu);
-OutText13h(20,42,"Sounds",kolorTekstu);
-OutText13h(20,76,"Music",kolorTekstu);
-OutText13h(20,108,"Scrolling speed",kolorTekstu);
-OutText13h(20,142,"Game speed",kolorTekstu);
+OutText13h(20,9,TR("Mowa                                   Utw%r","Speech                                 Utw%"),kolorTekstu);
+OutText13h(20,42,TR("Dzwi$ki","Sounds"),kolorTekstu);
+OutText13h(20,76,TR("Muzyka","Music"),kolorTekstu);
+OutText13h(20,108,TR("Szybkosc przewijania","Scrolling speed"),kolorTekstu);
+OutText13h(20,142,TR("Szybkosc gry","Game speed"),kolorTekstu);
 /**/
 MVol=getVolume();
 PutImage13h(XX[MVol],YY[0],guzik[0],0);
@@ -2849,7 +2850,7 @@ PressButton(5,1);
 
 for(i=0;i<4;i++)
 {
-    strcpy(name,"Empty");
+    strcpy(name,TR("Pusty","Empty"));
     file=myFopen(FileName[i],"rb");
     if(file!=NULL)
     {
@@ -2861,8 +2862,8 @@ for(i=0;i<4;i++)
     CenterText13h(110,Ty[i],110+106,Ty[i]+14,name,1);
     CenterText13h(110,Ty[i]-1,110+106,Ty[i]+13,name,255);
 }
-CenterText13h(109,Ty[4],109+106,Ty[4]+14,"End",1);
-CenterText13h(110,Ty[4]-1,110+106,Ty[4]+13,"End",255);
+CenterText13h(109,Ty[4],109+106,Ty[4]+14,TR("Koniec","End"),1);
+CenterText13h(110,Ty[4]-1,110+106,Ty[4]+13,TR("Koniec","End"),255);
 free(name);
 RisePalette(1);
 mouse.X=0;
@@ -2928,7 +2929,7 @@ int SaveGame()
         }
         else
         {
-            strcpy(name,"Empty");
+            strcpy(name,TR("Pusty","Empty"));
         }
         j=Write13h(110,Ty[i],107,11,name,255,0);
         if(j==27){mouse.GButtonUp();return 1;}
@@ -3735,16 +3736,16 @@ if(mode)
                     switch (selectM->type)
                     {
                         case 0:strcpy(Msg.msg,"Muuu ?");break;
-                        case 1:strcpy(Msg.msg,"Yes ?");break;
+                        case 1:strcpy(Msg.msg,TR("Tak ?","Yes ?"));break;
                         case 10:
                         case 12:
                         case 2:strcpy(Msg.msg,"Co ?");break;
-                        case 3:strcpy(Msg.msg,"Yes sir ?");break;
+                        case 3:strcpy(Msg.msg,TR("Tak panie ?","Yes sir ?"));break;
                         case 11:
-                        case 4:strcpy(Msg.msg,"Yes ?");break;
-                        case 5:strcpy(Msg.msg,"Command");break;
-                        case 6:strcpy(Msg.msg,"Current");break;
-                        case 7:strcpy(Msg.msg,"I'm waiting for orders.");break;
+                        case 4:strcpy(Msg.msg,TR("Tak ?","Yes ?"));break;
+                        case 5:strcpy(Msg.msg,TR("Na rozkaz","Command"));break;
+                        case 6:strcpy(Msg.msg,TR("Obecny","Current"));break;
+                        case 7:strcpy(Msg.msg,TR("Czekam na rozkazy.","I'm waiting for orders."));break;
                         case 8:strcpy(Msg.msg,"Grrh?");break;
                         case 9:strcpy(Msg.msg,"");break;
                     }

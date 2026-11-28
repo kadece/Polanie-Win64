@@ -10,6 +10,10 @@
 #include <mem.h>
 #include <string.h>
 #include "image13h.h"
+#include "mouse.h"
+
+// story/briefing text: a key or click shows the rest at once, Esc aborts
+int textFast=0, textAbort=0;
 //////////////////////////////////////////////////////////////////
 // Zmienne srodowiskowe
 //////////////////////////////////////////////////////////////////
@@ -663,7 +667,18 @@ while(*text!=NULL)
      }
      x=x+length[znak-32]-1;
      if(x>320)return;
-     delay(del);
+     if(!textFast)
+     {
+         if(kbhit())
+         {
+             int k=getch();
+             if(!k)getch();
+             if(k==27)textAbort=1;
+             textFast=1;
+         }
+         else if(mouse.Ile(0)||mouse.Ile(1))textFast=1;
+     }
+     if(!textFast)delay(del);
      text++;}
 }
 //--------------------------------------------------------

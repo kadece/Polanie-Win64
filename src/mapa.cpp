@@ -3,6 +3,7 @@
 //
 /////////////////////////////////////////////////////////////////////
 #include <dos.h>
+#include "lang.h"
 #include <malloc.h>
 #include <conio.h>
 #include <stdlib.h>
@@ -105,8 +106,8 @@ if(diff==2)Rectangle13h(268,178,313,190,201);
 mouse.GMoveCursor(1,1);
 //CenterText13h(10,180,270,199,"W[hle Dein n[chstes Ziel.",1);
 //CenterText13h(11,180,271,199,"W[hle Dein n[chstes Ziel.",255);
-CenterText13h(10,180,270,199,"Choose destination for your next trip.",1);
-CenterText13h(11,180,271,199,"Choose destination for your next trip.",255);
+CenterText13h(10,180,270,199,TR("Wybierz cel nastepnej wyprawy.","Choose destination for your next trip."),1);
+CenterText13h(11,180,271,199,TR("Wybierz cel nastepnej wyprawy.","Choose destination for your next trip."),255);
 RisePalette(0);
 
 do{
@@ -164,14 +165,14 @@ Bar13h(10,70,270,90,0);
 Rectangle13h(10,70,270,90,255);
 switch(prowintion[level-1])
   {
-  case 5:CenterText13h(10,70,270,90,"Attack Wislan",1);
-         CenterText13h(11,70,271,90,"Attack Wislan",GRAY+1);break;    //szary
-  case 3:CenterText13h(10,70,270,90,"Attack Wieletow",1);
-         CenterText13h(11,70,271,90,"Attack Wieletow",YELLOW+1);break;     //zolty
-  case 4:CenterText13h(10,70,270,90,"Attack Mazurow",1);
-         CenterText13h(11,70,271,90,"Attack Mazurow",BLUE+1);break;    //niebieski
-  case 2:CenterText13h(10,70,270,90,"Attack Pomorzan",1);
-         CenterText13h(11,70,271,90,"Attack Pomorzan",GREEN+1);break;   //zielony
+  case 5:CenterText13h(10,70,270,90,TR("Atakujemy Wislan","Attack Wislan"),1);
+         CenterText13h(11,70,271,90,TR("Atakujemy Wislan","Attack Wislan"),GRAY+1);break;    //szary
+  case 3:CenterText13h(10,70,270,90,TR("Atakujemy Wieletow","Attack Wieletow"),1);
+         CenterText13h(11,70,271,90,TR("Atakujemy Wieletow","Attack Wieletow"),YELLOW+1);break;     //zolty
+  case 4:CenterText13h(10,70,270,90,TR("Atakujemy Mazurow","Attack Mazurow"),1);
+         CenterText13h(11,70,271,90,TR("Atakujemy Mazurow","Attack Mazurow"),BLUE+1);break;    //niebieski
+  case 2:CenterText13h(10,70,270,90,TR("Atakujemy Pomorzan","Attack Pomorzan"),1);
+         CenterText13h(11,70,271,90,TR("Atakujemy Pomorzan","Attack Pomorzan"),GREEN+1);break;   //zielony
   }                                                                                          //zielony
 delay(1000);
 EndMap=0;

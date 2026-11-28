@@ -664,6 +664,17 @@ static void init(void) {
 
   SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, linearFilter ? "linear" : "nearest");
 
+  if ( myScale <= 0 ) {
+    // auto: largest integer scale whose window fits the usable desktop area
+    SDL_Rect r;
+    myScale = 2;
+    if ( SDL_GetDisplayUsableBounds(0, &r) == 0 ) {
+      for ( int s = 8; s >= 1; s-- ) {
+        if ( 320 * s <= r.w - 16 && logicalH() * s <= r.h - 48 ) { myScale = s; break; }   // room for borders/title bar
+      }
+    }
+  }
+
   int w, h;
   windowSize(w, h);
   Uint32 flags = SDL_WINDOW_RESIZABLE | (startFullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
