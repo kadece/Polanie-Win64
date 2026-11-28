@@ -1,5 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
-project(polanie C CXX)
+project(polanie VERSION 0.4.0 LANGUAGES C CXX)
+
+# version shown in the window title, polanie.log and -h
+execute_process(COMMAND git rev-parse --short HEAD
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  OUTPUT_VARIABLE POLANIE_GIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT POLANIE_GIT)
+  set(POLANIE_GIT "local")
+endif()
 
 # Game code is 1996 Watcom C++: C++14 (xbrz/std::clamp clash in 17), unsigned char,
 # string literals passed as char*.
@@ -29,7 +37,8 @@ add_executable(polanie
 )
 
 target_include_directories(polanie PRIVATE osdep src third_party/nuked-opl3)
-target_compile_definitions(polanie PRIVATE USE_SDL2)
+target_compile_definitions(polanie PRIVATE USE_SDL2
+  POLANIE_VERSION="${PROJECT_VERSION}" POLANIE_GIT="${POLANIE_GIT}")
 target_compile_options(polanie PRIVATE
   $<$<COMPILE_LANGUAGE:CXX>:-funsigned-char>
   $<$<COMPILE_LANGUAGE:CXX>:-Wno-write-strings>

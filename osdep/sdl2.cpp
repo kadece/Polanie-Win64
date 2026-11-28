@@ -23,7 +23,13 @@
 
 #include <SDL.h>
 
-#define VERSION "sdl2-0.1"
+#ifndef POLANIE_VERSION
+#define POLANIE_VERSION "dev"
+#endif
+#ifndef POLANIE_GIT
+#define POLANIE_GIT "local"
+#endif
+#define VERSION POLANIE_VERSION " (" POLANIE_GIT ")"
 
 // ---------------------------------------------------------------- globals used by the game / common.cpp
 int licznik = 0;            // game tick counter
@@ -658,7 +664,7 @@ static void shutdown(void) {
 static void init(void) {
   if ( sdlReady ) return;
 
-  printLog("Polanie SDL2 backend %s\n", VERSION);
+  printLog("Polanie Win64 port %s\n", VERSION);
   SDLASSERT(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_EVENTS) == 0);
   atexit(shutdown);
 
@@ -678,7 +684,7 @@ static void init(void) {
   int w, h;
   windowSize(w, h);
   Uint32 flags = SDL_WINDOW_RESIZABLE | (startFullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-  SDLASSERT(window = SDL_CreateWindow("Polanie", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, flags));
+  SDLASSERT(window = SDL_CreateWindow("Polanie " POLANIE_VERSION, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, flags));
 
   renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
   if ( !renderer ) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);

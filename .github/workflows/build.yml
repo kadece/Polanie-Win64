@@ -40,6 +40,8 @@ jobs:
         run: |
           mkdir -p dist
           cp build/polanie.exe dist/
+          ver=$(sed -n 's/^project(polanie VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          cp build/polanie.exe "dist/polanie-${ver}.exe"
           # copy every DLL from the UCRT64 prefix the exe depends on
           ldd dist/polanie.exe | awk '/\/ucrt64\// {print $3}' | sort -u | xargs -r -I{} cp {} dist/
           cp README.md PORT_NOTES.md dist/ 2>/dev/null || true
