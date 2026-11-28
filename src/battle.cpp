@@ -240,6 +240,12 @@ static const char *BuildTip(int type,int slot)   // building type, panel slot 0.
     return 0;
 }
 
+// for the SDL2 backend's scaling: the mission screen may fill a wide window
+int GetInGameplay(void)
+{
+    return tooltipActive&&!tooltipBlock;
+}
+
 // portrait for the current selection: 0-9 units (Udata order), 10-15 buildings 1-6
 int GetPortrait(void)
 {

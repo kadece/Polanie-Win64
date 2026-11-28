@@ -23,15 +23,16 @@
 #include <ctype.h>
 #include <stdint.h>
 #include <string>
-#include "dos.h"
 
+// system headers before dos.h: its inp/outp macros clash with MinGW <intrin.h>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <shobjidl.h>
 #endif
-
 #include <SDL.h>
+
+#include "dos.h"
 
 #define PAGE_URL "https://kadece.github.io/Polanie-Win64/"
 #define CFG_FILE "polanie.cfg"

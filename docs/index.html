@@ -141,7 +141,7 @@
 <section id="nowosci">
   <h2>Co dodano i poprawiono</h2>
   <ul class="features">
-    <li><b>Okno i pełny ekran.</b> Obraz 320×200 skalowany przez kartę graficzną, wypełnia okno z zachowaniem proporcji 4:3. Działa poprawnie przy skalowaniu Windows (125%, 150%). <kbd>Alt</kbd>+<kbd>Enter</kbd> lub <kbd>F11</kbd> przełącza pełny ekran, <kbd>F4</kbd> tryb skalowania.</li>
+    <li><b>Okno i pełny ekran.</b> Obraz 320×200 skalowany przez kartę graficzną. W misjach wypełnia cały ekran, a menu i opowieści zachowują proporcje 4:3. Działa poprawnie przy skalowaniu Windows (125%, 150%). <kbd>Alt</kbd>+<kbd>Enter</kbd> lub <kbd>F11</kbd> przełącza pełny ekran, <kbd>F4</kbd> tryb skalowania.</li>
     <li><b>Właściwe tempo.</b> Zegar gry chodzi jak w DOS-ie (18,2 tyknięcia na sekundę). Poprzedni port działał około 3× za szybko. Najwyższa szybkość gry to 2× normalnej, a nie „tyle, ile da procesor”.</li>
     <li><b>Muzyka AdLib.</b> Utwory gry to moduły S3M na syntezator FM. Gra odtwarza je przez emulator układu OPL (Nuked-OPL3), tak jak brzmiały na kartach dźwiękowych z epoki.</li>
     <li><b>Dźwięki i mowa jednostek</b> z pliku <code>sound.dat</code> wersji CD, z oryginalnym priorytetem odtwarzania.</li>
@@ -186,14 +186,14 @@
   <table>
     <tr><th>Mysz</th><td>Jak w oryginale: lewy przycisk zaznacza, prawy wydaje rozkaz. Dosunięcie kursora do krawędzi przewija mapę (także w oknie).</td></tr>
     <tr><th><kbd>Alt</kbd>+<kbd>Enter</kbd>, <kbd>F11</kbd></th><td>pełny ekran / okno</td></tr>
-    <tr><th><kbd>F4</kbd></th><td>skalowanie: dopasuj 4:3 / rozciągnij / tylko całkowite powiększenie</td></tr>
+    <tr><th><kbd>F4</kbd></th><td>skalowanie: misje na cały ekran, menu 4:3 (domyślnie) / zawsze 4:3 / zawsze rozciągnięte / tylko całkowite powiększenie</td></tr>
     <tr><th><kbd>F2</kbd>, <kbd>F3</kbd></th><td>mniejsze / większe okno</td></tr>
     <tr><th><kbd>+</kbd>, <kbd>-</kbd></th><td>szybkość gry</td></tr>
     <tr><th><kbd>M</kbd></th><td>mapa</td></tr>
     <tr><th><kbd>S</kbd>, <kbd>C</kbd>, <kbd>Spacja</kbd></th><td>stój, czar, drugi czar (dla zaznaczonej postaci)</td></tr>
     <tr><th><kbd>Esc</kbd>, klik</th><td>pomija intro i opowieści</td></tr>
   </table>
-  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-setup</code> (ponowny wybór folderów), <code>-fullscreen</code>, <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
+  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-setup</code> (ponowny wybór folderów), <code>-fullscreen</code>, <code>-aspect</code> (zawsze 4:3), <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
 </section>
 
 <section id="jak-to-dziala">

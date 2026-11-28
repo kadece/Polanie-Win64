@@ -4,6 +4,7 @@
 - Osobne foldery z grą: przy pierwszym uruchomieniu port pyta o folder Polanie CD (wymagany) i wersji dyskietkowej (opcjonalny), sprawdza je i zapamiętuje w `polanie.cfg`. Bez kopiowania, łączenia i zmieniania nazw plików. Pliki z wersji dyskietkowej (muzyka, `w001–w055`, intro, grafiki portretów) są brane z jej folderu, reszta z CD.
 - `-setup`: ponowny wybór folderów; `-cd <folder>`, `-fd <folder>` z wiersza poleceń.
 - Dotychczasowy układ (wszystko w jednym folderze z programem) działa bez zmian.
+- Skalowanie: domyślnie misje wypełniają cały ekran/okno, menu i opowieści zostają w 4:3. F4: na cały ekran w misjach / zawsze 4:3 / zawsze rozciągnięte / całkowite. `-aspect` = zawsze 4:3.
 
 ## 0.7.3 (2026-11-28)
 - Sprawdzanie danych przy starcie: brak plików wersji CD albo `graf.dat` z wersji dyskietkowej daje czytelny komunikat z listą zamiast awarii w trakcie gry (`-skipcheck` pomija).

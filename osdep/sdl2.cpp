@@ -12,7 +12,7 @@
    Backend hotkeys (not passed to the game):
      Alt+Enter, F11  toggle fullscreen
      F2 / F3         smaller / bigger window
-     F4              scaling: fit 4:3 / stretch / whole multiples
+     F4              scaling: fill in missions / 4:3 / stretch / whole multiples
      F7 / F8         lower / raise screen refresh limit
 */
 #include <SDL.h>   // before dos.h (inp/outp macros)
@@ -54,8 +54,11 @@ static bool linearFilter = false;
 static bool skipDataCheck = false;
 static const char *cdDirArg = 0, *fdDirArg = 0;   // -cd / -fd
 static bool resetDataDirs = false;                // -setup
-static int scaleMode = 0;   // F4 cycles: 0 fill window keeping 4:3, 1 stretch to window, 2 whole multiples only
-static const char *scaleNames[3] = {"fit 4:3", "stretch", "integer"};
+// F4 cycles: 0 fill the screen during missions, 4:3 in menus (default)
+//            1 always 4:3, 2 always stretched, 3 whole multiples only
+static int scaleMode = 0;
+static const char *scaleNames[4] = {"fill in missions", "fit 4:3", "stretch", "integer"};
+int GetInGameplay(void);   // src/battle.cpp: 1 while the mission screen is shown
 
 // ---------------------------------------------------------------- video state
 static uint8_t vram[320 * 400];   // +200 lines safety area (upstream: valgrind found overwrites)
@@ -94,8 +97,9 @@ bool sdl2SetOption(int argc, char *argv[], int &i) {
   if ( strcmp(argv[i], "-setup") == 0 ) { resetDataDirs = true; return true; }
   if ( strcmp(argv[i], "-cd") == 0 && i+1 < argc ) { cdDirArg = argv[++i]; return true; }
   if ( strcmp(argv[i], "-fd") == 0 && i+1 < argc ) { fdDirArg = argv[++i]; return true; }
-  if ( strcmp(argv[i], "-integer") == 0 ) { scaleMode = 2; return true; }
-  if ( strcmp(argv[i], "-stretch") == 0 ) { scaleMode = 1; return true; }
+  if ( strcmp(argv[i], "-integer") == 0 ) { scaleMode = 3; return true; }
+  if ( strcmp(argv[i], "-stretch") == 0 ) { scaleMode = 2; return true; }
+  if ( strcmp(argv[i], "-aspect") == 0 ) { scaleMode = 1; return true; }
   if ( strcmp(argv[i], "-tick") == 0 && i+1 < argc ) {
     i++;
     tickMs = atoi(argv[i]);
@@ -118,7 +122,9 @@ const char *sdl2Help(void) {
     " -window # start in a window (default)\n"
     " -noaspect # do not stretch 320x200 to 4:3\n"
     " -linear # smooth (linear) scaling instead of sharp pixels\n"
-    " -stretch # stretch to the whole window (F4 cycles fit/stretch/integer)\n"
+    " (default: missions fill the window, menus keep 4:3; F4 cycles the modes)\n"
+    " -aspect # always keep 4:3\n"
+    " -stretch # always stretch to the whole window\n"
     " -integer # scale only by whole multiples\n"
     " -setup # choose the game data folders again\n"
     " -cd <folder> # folder with Polanie CD data (saved in polanie.cfg)\n"
@@ -143,11 +149,11 @@ static SDL_Rect gameRect(void) {
   SDL_GetRendererOutputSize(renderer, &ow, &oh);
   int lh = logicalH();
   SDL_Rect r;
-  if ( scaleMode == 1 ) {
+  if ( scaleMode == 2 || (scaleMode == 0 && GetInGameplay()) ) {
     r.x = 0; r.y = 0; r.w = ow; r.h = oh;
     return r;
   }
-  if ( scaleMode == 2 ) {
+  if ( scaleMode == 3 ) {
     int s = ow / 320;
     if ( oh / lh < s ) s = oh / lh;
     if ( s < 1 ) s = 1;
@@ -397,7 +403,7 @@ static bool handleHotkey(const SDL_Keysym &ks) {
   if ( (ks.sym == SDLK_RETURN && (ks.mod & KMOD_ALT)) || ks.sym == SDLK_F11 ) { toggleFullscreen(); return true; }
   switch ( ks.sym ) {
     case SDLK_F4:
-      scaleMode = (scaleMode + 1) % 3;
+      scaleMode = (scaleMode + 1) % 4;
       printLog("scaling: %s\n", scaleNames[scaleMode]);
       updateScreen(true);
       return true;
