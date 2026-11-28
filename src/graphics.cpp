@@ -92,6 +92,9 @@ int GetMemory(void);
 extern void PressButton(int,int);
 extern int textFast,textAbort; // image13h.cpp
 extern int tooltipBlock;       // battle.cpp
+void ScreenNarrowPush(void);   // battle.cpp: 320-wide screens during a mission
+void ScreenNarrowPop(void);
+void SetWideView(int on);
 // ====== Ciala funkcji ===================
 
 int GetMemory(void)
@@ -918,69 +921,69 @@ void ShowPanel(int iff,int co,int max,int food,int button)  //kto 0-oni 1-myb 2-
     int i;
     for(i=0;i<6;i++)
     {
-        PutImage13h(274,18+20*i,Buttons[3],0);
+        PutImage13h(PX(274),18+20*i,Buttons[3],0);
     }
-    if(button)PutImage13h(274,18+20*(button-1),Buttons[2],0);
+    if(button)PutImage13h(PX(274),18+20*(button-1),Buttons[2],0);
 
     if(iff+co+max==0)return;
 
     switch(co)
     {
         case 20:
-                if(max>=1050)PutImage13h(275,39,buttons[11],1);// swiatynia
-                if(max>=850)PutImage13h(275,59,buttons[10],1);// koszary1
-                if(max>=650)PutImage13h(275,79,buttons[9],1);//stajnia
-                if(max>=250)PutImage13h(275,119,picture[40],1);//droga
+                if(max>=1050)PutImage13h(PX(275),39,buttons[11],1);// swiatynia
+                if(max>=850)PutImage13h(PX(275),59,buttons[10],1);// koszary1
+                if(max>=650)PutImage13h(PX(275),79,buttons[9],1);//stajnia
+                if(max>=250)PutImage13h(PX(275),119,picture[40],1);//droga
                 break;
         case 21: // odbudowa +krowa
-                if(max>=450&&food)PutImage13h(275,99,movers[0][0][1][1],1);//krowa
-                if(max>=1250&&food&&level>PASTUCH_LEV)PutImage13h(275,19,movers[0][10][1][1],1);//pastuch
+                if(max>=450&&food)PutImage13h(PX(275),99,movers[0][0][1][1],1);//krowa
+                if(max>=1250&&food&&level>PASTUCH_LEV)PutImage13h(PX(275),19,movers[0][10][1][1],1);//pastuch
                 break;
         case 22: // odbudowa +procarz+dzida+koszary2
-                if(max>=1050)PutImage13h(275,39,buttons[12],1);// koszary2
-                if(max>=650&&food)PutImage13h(275,79,movers[0][2][1][1],1);//luk
-                if(max>=450&&food)PutImage13h(275,99,movers[0][1][1][1],1);//topor
+                if(max>=1050)PutImage13h(PX(275),39,buttons[12],1);// koszary2
+                if(max>=650&&food)PutImage13h(PX(275),79,movers[0][2][1][1],1);//luk
+                if(max>=450&&food)PutImage13h(PX(275),99,movers[0][1][1][1],1);//topor
                 break;
         case 23: // odbudowa +babcia+kaplan
-                if(max>=1250&&food&&level>MAG_LEV)PutImage13h(275,19,movers[0][11][1][1],1);//mag
-                if(max>=1050&&food)PutImage13h(275,39,movers[0][4][1][1],1);//kaplan
-                if(max>=650&&food)PutImage13h(275,79,movers[0][3][1][1],1);//druidka
+                if(max>=1250&&food&&level>MAG_LEV)PutImage13h(PX(275),19,movers[0][11][1][1],1);//mag
+                if(max>=1050&&food)PutImage13h(PX(275),39,movers[0][4][1][1],1);//kaplan
+                if(max>=650&&food)PutImage13h(PX(275),79,movers[0][3][1][1],1);//druidka
                 break;
         case 24: // odbudowa +miecz+luk+akademia
-                if(max>=1050)PutImage13h(275,39,buttons[13],1);//dom bohatera
-                if(max>=850&&food)PutImage13h(275,59,movers[0][6][1][1],1);//luk
-                if(max>=650&&food)PutImage13h(275,79,movers[0][5][1][1],1);//miecz
-                if(max>=250)PutImage13h(275,119,buttons[14],1);//palisada
+                if(max>=1050)PutImage13h(PX(275),39,buttons[13],1);//dom bohatera
+                if(max>=850&&food)PutImage13h(PX(275),59,movers[0][6][1][1],1);//luk
+                if(max>=650&&food)PutImage13h(PX(275),79,movers[0][5][1][1],1);//miecz
+                if(max>=250)PutImage13h(PX(275),119,buttons[14],1);//palisada
                 break;
         case 25: // odbudowa +wodz
-                if(max>=1250&&food&&level>KUSZNIK_LEV)PutImage13h(275,19,movers[0][12][1][1],1);//kusznik
-                if(max>=1050&&food)PutImage13h(275,39,movers[0][7][1][1],1);//bohater
+                if(max>=1250&&food&&level>KUSZNIK_LEV)PutImage13h(PX(275),19,movers[0][12][1][1],1);//kusznik
+                if(max>=1050&&food)PutImage13h(PX(275),39,movers[0][7][1][1],1);//bohater
                 break;
     }
 
     if(co<20)
     {
-        if(co)PutImage13h(275,19,buttons[0],1);//tarcza
+        if(co)PutImage13h(PX(275),19,buttons[0],1);//tarcza
         if(co==4&&food>79)
         {
-            PutImage13h(275,61,missiles[2][1][2],1);
-            PutImage13h(271,59,missiles[2][1][2],1);//deszcz
-            PutImage13h(279,59,missiles[2][1][2],1);
+            PutImage13h(PX(275),61,missiles[2][1][2],1);
+            PutImage13h(PX(271),59,missiles[2][1][2],1);//deszcz
+            PutImage13h(PX(279),59,missiles[2][1][2],1);
         }
-        if(co==4&&food>25)PutImage13h(275,79,buttons[15],0);  //widzenie
+        if(co==4&&food>25)PutImage13h(PX(275),79,buttons[15],0);  //widzenie
         if(co==3&&food>79)
         {
-            PutImage13h(275,60,missiles[1][1][2],1);//deszcz
-            PutImage13h(271,59,missiles[1][1][2],1);//deszcz
-            PutImage13h(279,59,missiles[1][1][2],1);//deszcz
+            PutImage13h(PX(275),60,missiles[1][1][2],1);//deszcz
+            PutImage13h(PX(271),59,missiles[1][1][2],1);//deszcz
+            PutImage13h(PX(279),59,missiles[1][1][2],1);//deszcz
         }
         if(co==3&&food>49)
         {
-            PutImage13h(275,79,picture[278],1);//tarcza
+            PutImage13h(PX(275),79,picture[278],1);//tarcza
         }
         if(co==1&&button==3)
         {
-            PutImage13h(275,59,buttons[8],1);//topornik-odbudowa
+            PutImage13h(PX(275),59,buttons[8],1);//topornik-odbudowa
         }
     }
 }
@@ -1088,11 +1091,31 @@ RisePalette(10);*/
 
 void ShowBackground(void)
 {
-Bar13h(0,0,319,199,0);
+SetWideView(1);
+// draw in the mission layout even if a 320-wide menu is open right now
+int keepW=lineLength,keepP=panelX,keepV=viewW;
+extern int narrowWideW(void);
+int w=narrowWideW();
+lineLength=w;panelX=w-320;viewW=(w-64)/16;
+SetClippingArea13h(0,0,lineLength-1,199);
+Bar13h(0,0,lineLength-1,199,0);
 ShowPicture(3,0);
 ShowPicture(18,100);
 for(int ii=0;ii<100;ii++)RealVirtualScreen[ii]=RealVirtualScreen[ii+110];
-Bar13h(11,8,267,190,0);
+if(panelX)   // port: wide view - panel to the right edge, frame stretched
+{
+    unsigned char *scr=(unsigned char*)RealVirtualScreen;
+    for(int y=0;y<200;y++)
+    {
+        unsigned char *row=scr+y*lineLength;
+        memmove(row+267+panelX,row+267,53);           // panel (x 267..319)
+        for(int x=267;x<267+panelX;x++)                // top/bottom frame: repeat the wood
+            row[x]=row[171+(x-267)%96];
+    }
+}
+Bar13h(11,8,PX(267),190,0);
+lineLength=keepW;panelX=keepP;viewW=keepV;
+SetClippingArea13h(0,0,lineLength-1,199);
 }
 
 //////////////////////////////////////////////////
@@ -1102,7 +1125,7 @@ void ShowText(int level,int t)
 
 
 Bar13h(0,0,319,199,0);
-struct TB{TB(){tooltipBlock++;}~TB(){tooltipBlock--;}} tooltipBlockGuard;
+struct TB{TB(){tooltipBlock++;ScreenNarrowPush();}~TB(){ScreenNarrowPop();tooltipBlock--;}} tooltipBlockGuard;
 FILE *plik;
 char name[40]="levels/level.ini",z,l,line[150],endd=0;
 
@@ -1249,8 +1272,8 @@ extern char  *VirtualScreen;
 void ShowPicture(int nr,int b)
 {
 //ClearScreen13h();
-if(!b)memset(VirtualScreen,0,32000);
-else memset((void*)(VirtualScreen+32000),0,32000);
+if(!b)memset(VirtualScreen,0,100*lineLength);
+else memset((void*)(VirtualScreen+100*lineLength),0,100*lineLength);
 int t=LoadToScreen13h(nr,b);
 }
 ///////////////////////////////////////////////////////////////

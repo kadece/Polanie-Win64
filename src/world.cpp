@@ -14,7 +14,7 @@ int placeG[MaxX][MaxY];
 int grassCounter,waterCounter,fireCounter;
 
 
-int Xe[20]={11,27,43,59,75,91,107,123,139,155,171,187,203,219,235,251,267,283,299,315};
+int Xe[40]={11,27,43,59,75,91,107,123,139,155,171,187,203,219,235,251,267,283,299,315,331,347,363,379,395,411,427,443,459,475,491,507,523,539,555,571,587,603,619,635};   // port: up to 30+ columns for the wide view
 int Ye[16]={8,22,36,50,64,78,92,106,120,134,148,162,176,190,204,218};
 int maskaT[16]={2,3,4,6,7,5,8,4,3,4,8,4,2,3,3,5};
 int kol[4]={LightYellow,Yellow,DarkYellow,Yellow};
@@ -54,7 +54,7 @@ void ShowPlace(int X,int Y)
     kol[3]=LightYellow;
     for(j=Y;j<Y+13;j++)
     {
-        for(i=X;i<X+16;i++)
+        for(i=X;i<X+viewW;i++)
         {
             if(placeN[i][j])
             {
@@ -106,7 +106,7 @@ void ShowPlace(int X,int Y)
     }
     for(j=Y;j<Y+13;j++)
     {
-        for(i=X;i<X+16;i++)
+        for(i=X;i<X+viewW;i++)
         {
             if(placeG[i][j]>21&&placeG[i][j]<25)
             if(placeN[i][j])
@@ -115,7 +115,7 @@ void ShowPlace(int X,int Y)
     }
     for(j=Y;j<Y+13;j++)
     {
-        for(i=X;i<X+16;i++)
+        for(i=X;i<X+viewW;i++)
         {
             if(!(placeN[i][j]))
             {
@@ -124,7 +124,7 @@ void ShowPlace(int X,int Y)
             
         }
     }
-    if(Msg.x>=X&&Msg.y>=Y&&Msg.x<X+16&&Msg.y<Y+13&&Msg.count)
+    if(Msg.x>=X&&Msg.y>=Y&&Msg.x<X+viewW&&Msg.y<Y+13&&Msg.count)
     {
     
         if(Msg.count==4)Rectangle13h(Xe[Msg.x-X]-7,Ye[Msg.y-Y]-2,Xe[Msg.x-X]+14,Ye[Msg.y-Y]+15,White);
@@ -144,7 +144,7 @@ void ShowTrees(int X,int Y)
 int i,j;
 for(j=Y;j<Y+14;j++)
 {
-    for(i=X;i<X+16;i++)
+    for(i=X;i<X+viewW;i++)
     {
         if(placeN[i][j])
         {
@@ -357,7 +357,11 @@ for(j=1;j<=MapY;j++)
                 }
            else PutPixel13h(i+X,j+Y,0);
         }
-if(MapY==64)PutImageChange13h(X+Xe,Y+Ye,Mysz[5],1,Red,White);
+if(MapY==64)
+{
+    if(viewW==16)PutImageChange13h(X+Xe,Y+Ye,Mysz[5],1,Red,White);
+    else Rectangle13h(X+Xe,Y+Ye,X+Xe+viewW-1,Y+Ye+12,White);   // port: wide view frame
+}
 }
 //---------------------------------------------------------------------
 void Droga(int x,int y,int typ)    //typ=35-droga  266-palisada

@@ -1,5 +1,10 @@
 # Historia wersji (port Win64)
 
+## 0.9.0 (2026-11-28)
+- Szeroki widok misji: na ekranie panoramicznym gra pokazuje szerszy wycinek mapy zamiast rozciągać obraz. Szerokość liczona z kształtu okna, w całych polach: 16:9 → 432 px (23 pola zamiast 16), 16:10 → 384, 21:9 → 512, 4:3 → klasyczne 320. Panel przy prawej krawędzi, ramka i minimapa dopasowane. Menu, opcje, zapis i opowieści w trakcie misji zostają w 320.
+- Zmiana rozmiaru okna lub F4 w trakcie misji przebudowuje układ.
+- F4: szeroki widok (domyślnie) / misje rozciągnięte / zawsze 4:3 / zawsze rozciągnięte / całkowite. `-fill` = misje rozciągnięte, `-aspect` = klasyczny układ.
+
 ## 0.8.0 (2026-11-28)
 - Osobne foldery z grą: przy pierwszym uruchomieniu port pyta o folder Polanie CD (wymagany) i wersji dyskietkowej (opcjonalny), sprawdza je i zapamiętuje w `polanie.cfg`. Bez kopiowania, łączenia i zmieniania nazw plików. Pliki z wersji dyskietkowej (muzyka, `w001–w055`, intro, grafiki portretów) są brane z jej folderu, reszta z CD.
 - `-setup`: ponowny wybór folderów; `-cd <folder>`, `-fd <folder>` z wiersza poleceń.

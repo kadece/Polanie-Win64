@@ -200,7 +200,48 @@ class Building *selectB = 0;
 int osFastFrameReady(void);   // osdep: max speed (0) = 2x normal instead of CPU speed
 int tooltipActive=0;     // set while the battle main loop runs
 int tooltipBlock=0;      // >0 while a menu/options/save screen is open
-struct TooltipBlock{TooltipBlock(){tooltipBlock++;}~TooltipBlock(){tooltipBlock--;}};
+// Full-screen menus opened during a mission (sub-menu, options, save/load,
+// texts) are 320 pixels wide; the mission picture waits in RealVirtualScreen.
+static int narrowDepth=0,savedLineLength=320,savedPanelX=0,savedViewW=16;
+void ScreenNarrowPush(void)
+{
+    if(narrowDepth++)return;
+    savedLineLength=lineLength;savedPanelX=panelX;savedViewW=viewW;
+    lineLength=320;panelX=0;viewW=16;
+    SetClippingArea13h(0,0,319,199);
+}
+int narrowWideW(void){return narrowDepth?savedLineLength:lineLength;}
+void ScreenNarrowPop(void)
+{
+    if(--narrowDepth)return;
+    lineLength=savedLineLength;panelX=savedPanelX;viewW=savedViewW;
+    SetClippingArea13h(0,0,lineLength-1,199);
+}
+struct TooltipBlock{TooltipBlock(){tooltipBlock++;ScreenNarrowPush();}~TooltipBlock(){ScreenNarrowPop();tooltipBlock--;}};
+
+// port: wide mission view. Width from the window shape (osdep), in whole tiles:
+// 11 px left frame + viewW*16 px of map + 53 px panel. 16 tiles = original 320.
+int osWideScreenWidth(void);
+int osTakeLayoutChange(void);
+void SetWideView(int on)
+{
+    int w=320;
+    if(on)
+    {
+        int tiles=(osWideScreenWidth()-64+8)/16;
+        if(tiles<16)tiles=16;
+        if(tiles>MaxX-4)tiles=MaxX-4;
+        if(64+16*tiles>SCR_MAXW)tiles=(SCR_MAXW-64)/16;
+        w=64+16*tiles;
+    }
+    int vw=(w-64)/16;
+    printLog("SetWideView(%d): width %d (depth %d)\n",on,w,narrowDepth);
+    if(narrowDepth){savedLineLength=w;savedPanelX=w-320;savedViewW=vw;return;}
+    lineLength=w;panelX=w-320;viewW=vw;
+    SetClippingArea13h(0,0,lineLength-1,199);
+    if(ScreenX>MaxX-viewW-1)ScreenX=MaxX-viewW-1;
+    if(ScreenX<1)ScreenX=1;
+}
 
 static const char *BuildTip(int type,int slot)   // building type, panel slot 0..5 (top..bottom)
 {
@@ -271,6 +312,7 @@ const char *GetTooltip(int mx,int my)
     static char buf[80];
     if(!tooltipActive||tooltipBlock)return 0;
 
+    mx-=panelX;   // panel coordinates as in the 320-pixel layout
     if(mx>=268&&mx<=305&&my>=154&&my<=175)return TR("Opcje","Options");
     if(mx>=268&&mx<=305&&my>=174&&my<=195)return TR("Menu gry","Game menu");
     if(mx>=274&&mx<=295&&my>=140&&my<=155)return TR("Mapa (M), prawy: cel misji","Map (M), right: mission goal");
@@ -389,7 +431,7 @@ SetScreen(1);
 ShowBackground();
 ShowPanel(0,0,0,0,0);
 if(Map)PressButton(16,2);else PressButton(16,3);
-PutImage13h(275,139,buttons[7],0);
+PutImage13h(PX(275),139,buttons[7],0);
 
 PlayTrack(Track[level-1]);
 quitLevel=0;    //   myScreen=1
@@ -419,6 +461,15 @@ Msg.ddzwiek=0;
 tooltipActive=1;
 do
 {
+    if(osTakeLayoutChange())   // port: window resized / F4 - rebuild the mission layout
+    {
+        ShowBackground();
+        mySelect.IFF=2;
+        ShowPanel(0,0,0,0,0);
+        if(Map)PressButton(16,2);else PressButton(16,3);
+        PutImage13h(PX(275),139,buttons[7],0);
+        RefreshScreen();
+    }
 
 
     do
@@ -556,6 +607,7 @@ do
         if(decisionFaza==2&&!quitLevel)endL=EndLevel();
     }while(!quitLevel&&!endL);
 tooltipActive=0;
+SetWideView(0);
 
 }while(!quitLevel&&!endL);
 castle[0].FreeUnits();
@@ -622,7 +674,7 @@ int i,j;
 if(showAll)
 {
     showAll=0;
-    SetClippingArea13h(11,8,267,190);//262,192
+    SetClippingArea13h(11,8,PX(267),190);//262,192
     ShowPlace(ScreenX,ScreenY);
     castle[0].ShowS(ScreenX,ScreenY,1);
     castle[1].ShowS(ScreenX,ScreenY,1);
@@ -642,7 +694,7 @@ if(showAll)
         {
             if(selectM->exist!=1)     //jezeli nie zyje
             {
-                SetClippingArea13h(0,0,319,199);
+                SetClippingArea13h(0,0,lineLength-1,199);
                 int p=0;
                 int b=0;
                 if(selectM->IFF==1)
@@ -716,24 +768,24 @@ if(showAll)
             else
             {
                 mySelect.IFF=2;
-                SetClippingArea13h(0,0,319,199);
+                SetClippingArea13h(0,0,lineLength-1,199);
                 ShowPanel(0,0,0,0,0);
                 mouseMode=0; // jezeli nie to odznacz
             }
         }
     }
-    SetClippingArea13h(0,0,319,199);
+    SetClippingArea13h(0,0,lineLength-1,199);
 
     ///////////// wypisz mleko /////////////////////////////////
-    PutImage13h(299,9,drewno[2],0);//???
+    PutImage13h(PX(299),9,drewno[2],0);//???
     i=castle[master].milk;
     if(i>1410)i=1410;
     i=i/10;
-    if(i)Bar13h(299,150-i,314,150,255);
+    if(i)Bar13h(PX(299),150-i,PX(314),150,255);
     i=castle[master].maxmilk;
     if(i>1260)i=0;
     i=i/10;
-    if(i)Bar13h(299,150-i,314,151-i,LightRed);
+    if(i)Bar13h(PX(299),150-i,PX(314),151-i,LightRed);
 
     ////////////////mapa//////////////////////////////////
     if(mouseCommand<2)
@@ -861,12 +913,12 @@ if(mouse.MWindow(11,8,76,74)&&Map&&mouseCommand<2) // na mapie
 }
 mouse.Button=k;
 if(mouseCommand>1&&mouseCommand<8&&!mySelect.co)M=1;
-if(mouse.X>261)M=1;//panel
+if(mouse.X>PX(261))M=1;//panel
 if(mouse.Y>192){mouse.Y=192;M=9;if(ScreenY==MaxY-14)M=12;}
 if(mouse.Y>192-7&&M==1){mouse.Y=192;M=9;if(ScreenY==MaxY-14)M=12;}
 if(mouse.Y<8){mouse.Y=7;M=8;if(ScreenY==1)M=12;}
 if(mouse.X<11){mouse.X=8;M=10;if(ScreenX==1)M=12;}
-if(mouse.X>306){mouse.X=311;M=11;if(ScreenX==MaxX-17)M=12;}
+if(mouse.X>PX(306)){mouse.X=PX(311);M=11;if(ScreenX==MaxX-viewW-1)M=12;}
 
 if(zaznaczanie)
 {
@@ -914,19 +966,19 @@ if(mouseCommand>1&&mouseCommand<10&&!mySelect.co)//budynek
         kol=LightRed;
     }
     siz--;
-    if(x>=ScreenX&&x<ScreenX+16&&y>=ScreenY&&y<ScreenY+13)
+    if(x>=ScreenX&&x<ScreenX+viewW&&y>=ScreenY&&y<ScreenY+13)
     {
         PutImageChange13h(11+(x-ScreenX)*16,8+(y-ScreenY)*14,buttons[1],1,color1,kol);
     }
-    if(x+siz>=ScreenX&&x+siz<ScreenX+16&&y>=ScreenY&&y<ScreenY+13)
+    if(x+siz>=ScreenX&&x+siz<ScreenX+viewW&&y>=ScreenY&&y<ScreenY+13)
     {
         PutImageChange13h(11+(x+siz-ScreenX)*16,8+(y-ScreenY)*14,buttons[2],1,color1,kol);
     }
-    if(x>=ScreenX&&x<ScreenX+16&&y+siz>=ScreenY&&y+siz<ScreenY+13)
+    if(x>=ScreenX&&x<ScreenX+viewW&&y+siz>=ScreenY&&y+siz<ScreenY+13)
     {
         PutImageChange13h(11+(x-ScreenX)*16,8+(y+siz-ScreenY)*14,buttons[3],1,color1,kol);
     }
-    if(x+siz>=ScreenX&&x+siz<ScreenX+16&&y+siz>=ScreenY&&y+siz<ScreenY+13)
+    if(x+siz>=ScreenX&&x+siz<ScreenX+viewW&&y+siz>=ScreenY&&y+siz<ScreenY+13)
     {
         PutImageChange13h(11+(x+siz-ScreenX)*16,8+(y+siz-ScreenY)*14,buttons[4],1,color1,kol);
     }
@@ -974,7 +1026,7 @@ else
                 if(M==1){a=2;b=2;}
                 GetImage13h(mouse.X-a,mouse.Y-b,mouse.X-a+16,mouse.Y-b+14,Mysz[0]);
                 mouse.Button=1;
-                if(mouseCommand>1 && mouse.MWindow(11,8,267,190))
+                if(mouseCommand>1 && mouse.MWindow(11,8,PX(267),190))
                 {
                 }
                 else
@@ -1011,10 +1063,10 @@ if(mouse.X<10)
         skroller1++;
         RefreshScreen();
         }
-if(mouse.X>310)
+if(mouse.X>lineLength-10)
         {
         ScreenX++;
-        if(ScreenX>MaxX-17){ScreenX=MaxX-17;return;}
+        if(ScreenX>MaxX-viewW-1){ScreenX=MaxX-viewW-1;return;}
         castle[0].Prepare(ScreenX,ScreenY,0);
         castle[1].Prepare(ScreenX,ScreenY,0);
         skroller1++;
@@ -1147,9 +1199,9 @@ if(kody)
 }
 if(mouse.MWindow(12,9,76,74)&&Map&&mouse.Button==1&&!zaznaczanie&&(mouseCommand<2))
                     {
-                        ScreenX=mouse.X-12-7;
+                        ScreenX=mouse.X-12-(viewW/2-1);
                         ScreenY=mouse.Y-9-8;
-                        if(ScreenX>MaxX-17)ScreenX=MaxX-17;
+                        if(ScreenX>MaxX-viewW-1)ScreenX=MaxX-viewW-1;
                         if(ScreenY>MaxY-14)ScreenY=MaxY-14;
                         if(ScreenY<1)ScreenY=1;
                         if(ScreenX<1)ScreenX=1;
@@ -1206,17 +1258,17 @@ if(mouse.MWindow(0,0,10,200)||mouse.Key==75)
         RefreshScreen();
         return;
         }
-if(mouse.MWindow(310,0,320,200)||mouse.Key==77)
+if(mouse.MWindow(lineLength-10,0,lineLength,200)||mouse.Key==77)
         {
         ScreenX++;
         if(mouse.Key)ScreenX++;
-        if(ScreenX>MaxX-17)ScreenX=MaxX-17;
+        if(ScreenX>MaxX-viewW-1)ScreenX=MaxX-viewW-1;
         castle[0].Prepare(ScreenX,ScreenY,0);
         castle[1].Prepare(ScreenX,ScreenY,0);
         RefreshScreen();
         return;
         }
-if(mouse.MWindow(77,0,320,8)||mouse.Key==72)
+if(mouse.MWindow(77,0,lineLength,8)||mouse.Key==72)
         {
         ScreenY--;
         if(mouse.Key)ScreenY--;
@@ -1226,7 +1278,7 @@ if(mouse.MWindow(77,0,320,8)||mouse.Key==72)
         RefreshScreen();
         return;
         }
-if(mouse.MWindow(0,192,320,200)||mouse.Key==80)
+if(mouse.MWindow(0,192,lineLength,200)||mouse.Key==80)
         {
         ScreenY++;
         if(mouse.Key)ScreenY++;
@@ -1237,7 +1289,7 @@ if(mouse.MWindow(0,192,320,200)||mouse.Key==80)
         return;
         }
 
-if(mouse.MWindow(268,174,305,195))// -------------- SubMenu ----------------
+if(mouse.MWindow(PX(268),174,PX(305),195))// -------------- SubMenu ----------------
     {
         SubMenu();
         decisionFaza=3;
@@ -1248,13 +1300,13 @@ if(mouse.MWindow(268,174,305,195))// -------------- SubMenu ----------------
         ShowSelected();
         ShowVirtualScreen();
         if(Map)PressButton(16,2);else PressButton(16,3);
-        PutImage13h(275,139,buttons[7],0);
+        PutImage13h(PX(275),139,buttons[7],0);
         RisePalette(0);
         licznik2=licznik+speed+1;
         RefreshScreen();
         return;
     }
-if(mouse.MWindow(268,154,305,175)/*(mouse.Key&&lastBiosKey==12909)*/)
+if(mouse.MWindow(PX(268),154,PX(305),175)/*(mouse.Key&&lastBiosKey==12909)*/)
         {
         Options();
         DownPalette(1);
@@ -1273,15 +1325,15 @@ if((ile1&&mouse.Button==2&&mouse.MWindow(274,140,295,155)))    //cel misji
     return;
         }
 */
-if(mouse.Key=='m'||(ile0&&mouse.MWindow(274,140,295,155)))    //m mapa
+if(mouse.Key=='m'||(ile0&&mouse.MWindow(PX(274),140,PX(295),155)))    //m mapa
         {
         if(Map){Map=0;
             PressButton(16,3);//274,138
-                PutImage13h(275,139,buttons[7],0);
+                PutImage13h(PX(275),139,buttons[7],0);
         }
     else {Map=1;
              PressButton(16,2);
-             PutImage13h(275,139,buttons[7],0);
+             PutImage13h(PX(275),139,buttons[7],0);
              }
         return;
         }
@@ -1407,7 +1459,7 @@ if(mySelect.co&&mySelect.IFF==master&&((ile0&&mouse.Button==1)||mouse.Key))  // 
 {
 
 //if(((mouse.Key&&lastBiosKey==8051))||mouse.MWindow(274,20,295,35))
-if((mouse.Key=='s')||mouse.MWindow(274,20,295,35))
+if((mouse.Key=='s')||mouse.MWindow(PX(274),20,PX(295),35))
 { // stop tu stoj     s
         if(!selectM->type)return;
         Cmd[master].co=1;
@@ -1432,7 +1484,7 @@ if((mouse.Key=='s')||mouse.MWindow(274,20,295,35))
         if(Msg.dzwiek<kk){Msg.dzwiek=kk;}
         return;
 }
-if((ile0&&mouse.MWindow(274,60,295,75))||(mouse.Key=='c')) //c =11875
+if((ile0&&mouse.MWindow(PX(274),60,PX(295),75))||(mouse.Key=='c')) //c =11875
 {
         if((selectM->type==3||selectM->type==4)&&selectM->magic>79)//kaplan,kaplanka - deszcz ognia
         {
@@ -1442,7 +1494,7 @@ if((ile0&&mouse.MWindow(274,60,295,75))||(mouse.Key=='c')) //c =11875
         }
         return;
 }
-if((ile0&&mouse.MWindow(274,80,295,95))||(mouse.Key==' '))
+if((ile0&&mouse.MWindow(PX(274),80,PX(295),95))||(mouse.Key==' '))
 {
         if(selectM->type==3||selectM->type==4)//druidka - tarcza /kaplan widzenie
         {
@@ -1469,7 +1521,7 @@ if(!mySelect.co&&mySelect.IFF==master&&ile0&&mouse.Button==1)
      }
      else
      for(i=0;i<6;i++)  // produkcja postaci  i budynkow
-            if(mouse.MWindow(274,20+i*20,290,35+i*20))
+            if(mouse.MWindow(PX(274),20+i*20,PX(290),35+i*20))
             {
                 mouseCounter=0;
                 if(castle[0].milk<50+200*(6-i)){return;}
@@ -1501,7 +1553,7 @@ if(mouse.MWindow(11,8,76,74)&&Map&&mouseMode) // na mapie
 }
 if ( x >= MaxX ) x = MaxX-1; // BugFix2b: should never happen
 if ( y >= MaxY ) y = MaxY-1; // BugFix2b: should never happen
-if(((mouse.Button==1&&ile0)||(mouse.Button==2&&ile1))&&(mouse.MWindow(11,8,266,190)))
+if(((mouse.Button==1&&ile0)||(mouse.Button==2&&ile1))&&(mouse.MWindow(11,8,PX(266),190)))
         {
         if(!mySelect.IFF&&mySelect.co&&mouseMode&&mouse.Button==2)//zolnierz  nasz
             {
@@ -2546,7 +2598,7 @@ if(!type)
 }
 if(ScreenX<1)ScreenX=1;
 if(ScreenY<1)ScreenY=1;
-if(ScreenX>MaxX-16)ScreenX=MaxX-16;
+if(ScreenX>MaxX-viewW)ScreenX=MaxX-viewW;
 if(ScreenY>MaxY-14)ScreenY=MaxY-14;
 if(level<26)
 {

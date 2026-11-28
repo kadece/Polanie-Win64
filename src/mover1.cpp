@@ -112,7 +112,7 @@ extern int attack[MaxX][MaxY];
 extern int place[MaxX][MaxY];
 extern char placeN[MaxX][MaxY];
 extern int placeG[MaxX][MaxY];
-extern int Xe[20],Ye[16];  //world
+extern int Xe[40],Ye[16];  //world
 extern char  *picture[MaxPictures],*missiles[6][3][3],*tlo,*Mysz[13];
 extern char  *movers[5][13][3][3];   //faza:typ:dx:dy
 extern char  *Hit[2],*dead[3];
@@ -1914,7 +1914,7 @@ if((delay==3)&&(!command||command==5))    //obracanie
         if(dy<-1)dy=1;
     }
 }
-if(x<(x0-1)||y<(y0-1)||x>(x0+17)||y>(y0+14))visible=0;  //ze wzgledu na LookUpTable
+if(x<(x0-1)||y<(y0-1)||x>(x0+viewW+1)||y>(y0+14))visible=0;  //ze wzgledu na LookUpTable
     else visible=1;
 if(visible)
 {

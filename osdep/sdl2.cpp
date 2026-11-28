@@ -12,7 +12,7 @@
    Backend hotkeys (not passed to the game):
      Alt+Enter, F11  toggle fullscreen
      F2 / F3         smaller / bigger window
-     F4              scaling: fill in missions / 4:3 / stretch / whole multiples
+     F4              scaling: wide view / stretch in missions / 4:3 / stretch / whole multiples
      F7 / F8         lower / raise screen refresh limit
 */
 #include <SDL.h>   // before dos.h (inp/outp macros)
@@ -54,10 +54,12 @@ static bool linearFilter = false;
 static bool skipDataCheck = false;
 static const char *cdDirArg = 0, *fdDirArg = 0;   // -cd / -fd
 static bool resetDataDirs = false;                // -setup
-// F4 cycles: 0 fill the screen during missions, 4:3 in menus (default)
-//            1 always 4:3, 2 always stretched, 3 whole multiples only
+// F4 cycles: 0 wide view in missions: more of the map, square pixels (default)
+//            1 missions stretched to the window, 2 always 4:3, 3 always stretched,
+//            4 whole multiples only. Menus keep 4:3 in modes 0-2.
 static int scaleMode = 0;
-static const char *scaleNames[4] = {"fill in missions", "fit 4:3", "stretch", "integer"};
+static const char *scaleNames[5] = {"wide view", "stretch in missions", "fit 4:3", "stretch", "integer"};
+static bool layoutChanged = false;   // window shape or scaling mode changed: the game re-lays out
 int GetInGameplay(void);   // src/battle.cpp: 1 while the mission screen is shown
 
 // ---------------------------------------------------------------- video state
@@ -99,9 +101,10 @@ bool sdl2SetOption(int argc, char *argv[], int &i) {
   if ( strcmp(argv[i], "-setup") == 0 ) { resetDataDirs = true; return true; }
   if ( strcmp(argv[i], "-cd") == 0 && i+1 < argc ) { cdDirArg = argv[++i]; return true; }
   if ( strcmp(argv[i], "-fd") == 0 && i+1 < argc ) { fdDirArg = argv[++i]; return true; }
-  if ( strcmp(argv[i], "-integer") == 0 ) { scaleMode = 3; return true; }
-  if ( strcmp(argv[i], "-stretch") == 0 ) { scaleMode = 2; return true; }
-  if ( strcmp(argv[i], "-aspect") == 0 ) { scaleMode = 1; return true; }
+  if ( strcmp(argv[i], "-integer") == 0 ) { scaleMode = 4; return true; }
+  if ( strcmp(argv[i], "-stretch") == 0 ) { scaleMode = 3; return true; }
+  if ( strcmp(argv[i], "-aspect") == 0 ) { scaleMode = 2; return true; }
+  if ( strcmp(argv[i], "-fill") == 0 ) { scaleMode = 1; return true; }
   if ( strcmp(argv[i], "-tick") == 0 && i+1 < argc ) {
     i++;
     tickMs = atoi(argv[i]);
@@ -124,7 +127,8 @@ const char *sdl2Help(void) {
     " -window # start in a window (default)\n"
     " -noaspect # do not stretch 320x200 to 4:3\n"
     " -linear # smooth (linear) scaling instead of sharp pixels\n"
-    " (default: missions fill the window, menus keep 4:3; F4 cycles the modes)\n"
+    " (default: wide view - missions show more of the map; F4 cycles the modes)\n"
+    " -fill # missions stretched to the window instead of the wide view\n"
     " -aspect # always keep 4:3\n"
     " -stretch # always stretch to the whole window\n"
     " -integer # scale only by whole multiples\n"
@@ -151,11 +155,11 @@ static SDL_Rect gameRect(void) {
   SDL_GetRendererOutputSize(renderer, &ow, &oh);
   int lh = logicalH();
   SDL_Rect r;
-  if ( scaleMode == 2 || (scaleMode == 0 && GetInGameplay()) ) {
+  if ( scaleMode == 3 || (scaleMode == 1 && GetInGameplay()) ) {
     r.x = 0; r.y = 0; r.w = ow; r.h = oh;
     return r;
   }
-  if ( scaleMode == 3 ) {
+  if ( scaleMode == 4 ) {
     int s = ow / gw;
     if ( oh / lh < s ) s = oh / lh;
     if ( s < 1 ) s = 1;
@@ -279,6 +283,23 @@ static void updateTicks(void) {
 void osIdle(void) {
   SDL_Delay(1);
   pumpEvents();
+}
+
+// wide mission view: screen width (in game pixels) that fills the window at
+// the window's shape; 320 = classic layout
+int osWideScreenWidth(void) {
+  if ( scaleMode != 0 || !renderer ) return 320;
+  int ow = 4, oh = 3;
+  SDL_GetRendererOutputSize(renderer, &ow, &oh);
+  if ( oh <= 0 ) return 320;
+  int w = (int)((double)logicalH() * ow / oh);
+  return w < 320 ? 320 : w;
+}
+
+int osTakeLayoutChange(void) {
+  int r = layoutChanged;
+  layoutChanged = false;
+  return r;
 }
 
 // game speed "max" (speed 0): the original loop did not wait at all, so it ran as
@@ -407,7 +428,8 @@ static bool handleHotkey(const SDL_Keysym &ks) {
   if ( (ks.sym == SDLK_RETURN && (ks.mod & KMOD_ALT)) || ks.sym == SDLK_F11 ) { toggleFullscreen(); return true; }
   switch ( ks.sym ) {
     case SDLK_F4:
-      scaleMode = (scaleMode + 1) % 4;
+      scaleMode = (scaleMode + 1) % 5;
+      layoutChanged = true;
       printLog("scaling: %s\n", scaleNames[scaleMode]);
       updateScreen(true);
       return true;
@@ -500,7 +522,7 @@ static void saveShot(void) {
   SDL_SetPaletteColors(sf->format->palette, pal, 0, 256);
   SDL_SaveBMP(sf, fn);
   SDL_FreeSurface(sf);
-  printLog("SCRIPT screenshot %s (licznik=%d)\n", fn, licznik);
+  printLog("SCRIPT screenshot %s (licznik=%d, width %d)\n", fn, licznik, lineLength);
 }
 
 
@@ -578,6 +600,7 @@ static void pumpEvents(void) {
       case SDL_WINDOWEVENT:
         if ( ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED ) hasFocus = true;
         if ( ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST ) hasFocus = false;
+        if ( ev.window.event == SDL_WINDOWEVENT_SIZE_CHANGED ) layoutChanged = true;
         if ( ev.window.event == SDL_WINDOWEVENT_EXPOSED || ev.window.event == SDL_WINDOWEVENT_SIZE_CHANGED ) updateScreen(true);
         break;
 

@@ -306,12 +306,12 @@ switch(B)
        case 3:PutImage13h(108,87,Buttons[P],1);break;    //restart   save3
        case 4:PutImage13h(108,114,Buttons[P],1);break;   //continue  save4
        case 5:PutImage13h(108,142,Buttons[P],1);break;  //koniec    anuluj
-       case 11:PutImage13h(274,38,Buttons[P],1);break;   //stop      mag
-       case 12:PutImage13h(274,58,Buttons[P],1);break;   //move      lucznik
-       case 13:PutImage13h(274,78,Buttons[P],1);break;   //atak      rycerz
-       case 14:PutImage13h(274,98,Buttons[P],1);break;   //          krowa
-       case 15:PutImage13h(274,118,Buttons[P],1);break;  //          mur
-       case 16:PutImage13h(274,138,Buttons[P],1);break;  //          mur
+       case 11:PutImage13h(PX(274),38,Buttons[P],1);break;   //stop      mag
+       case 12:PutImage13h(PX(274),58,Buttons[P],1);break;   //move      lucznik
+       case 13:PutImage13h(PX(274),78,Buttons[P],1);break;   //atak      rycerz
+       case 14:PutImage13h(PX(274),98,Buttons[P],1);break;   //          krowa
+       case 15:PutImage13h(PX(274),118,Buttons[P],1);break;  //          mur
+       case 16:PutImage13h(PX(274),138,Buttons[P],1);break;  //          mur
        }
 }
 ////////////////////////////////////////////////////////////////////////

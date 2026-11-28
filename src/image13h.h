@@ -7,6 +7,9 @@
 // port: screen buffers are allocated for the widest mission view
 #define SCR_MAXW 512
 extern int lineLength;   // current screen width (320, or more in the wide mission view)
+extern int panelX;       // shift of the right-hand panel (lineLength-320)
+extern int viewW;        // map view width in tiles (16 in the original)
+#define PX(x) ((x)+panelX)   // panel x coordinate in the current layout
 
 // SIZE-ROZMIAR MAPY BITOWEJ
 // MAP:[size,length,height,....data.....]

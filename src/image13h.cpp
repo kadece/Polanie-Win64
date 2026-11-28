@@ -28,6 +28,8 @@ int length[91]={5,3,5,7,7,7,7,7,5,5,7,7,3,5,3,7,7,6,7,7,7,7,7,7,7,7,3,3,9,7,9,7,
         5,7,7,7,7,7,5,7,7,3,3,6,3,9,7,7,7,7,5,7,4,7,7,11,7,7,7};
 char * myIndex[91];
 int lineLength=320;   // screen width in pixels (port: >320 for the wide mission view)
+int panelX=0;         // port: shift of the right-hand panel in the wide mission view (lineLength-320)
+int viewW=16;         // port: map view width in tiles (16 in the original)
 extern char drive[4];
 int ClipX1=0,ClipX2=319,ClipY1=0,ClipY2=199;
 ///////////////////////////////////////////////////////////////////////
@@ -996,7 +998,7 @@ static void DrawPortrait(unsigned char *buf,int nr)
 {
     if(!portraitsLoaded)LoadPortraits();
     if(portraitsLoaded<0||nr<0||nr>15)return;
-    int x0=264-PORTRAIT_W,y0=10;      // top-right corner of the map view (11..266 x 8..190)
+    int x0=264+panelX-PORTRAIT_W,y0=10;   // top-right corner of the map view (11..266+panelX x 8..190)
     for(int y=-1;y<=PORTRAIT_H;y++)   // 1-pixel dark frame
         for(int x=-1;x<=PORTRAIT_W;x++)
         {
@@ -1028,12 +1030,12 @@ void DrawTooltipOverlay(unsigned char *buf)
 
     int x=mouse.X-w-10;            // panel is on the right: show to the left of the cursor
     if(x<3)x=mouse.X+12;
-    if(x+w>316)x=316-w;
+    if(x+w>lineLength-4)x=lineLength-4-w;
     int y=mouse.Y-4;
     if(y<3)y=3;
     if(y>186)y=186;
     // don't cover the portrait (264-32..264 x 10..31): go below it
-    if(GetPortrait()>=0&&x+w+3>=264-PORTRAIT_W-1&&y-2<=PORTRAIT_H+11)y=PORTRAIT_H+14;
+    if(GetPortrait()>=0&&x+w+3>=264+panelX-PORTRAIT_W-1&&y-2<=PORTRAIT_H+11)y=PORTRAIT_H+14;
 
     Bar13h(x-3,y-2,x+w+3,y+11,1);
     Rectangle13h(x-3,y-2,x+w+3,y+11,255);

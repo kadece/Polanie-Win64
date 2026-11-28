@@ -121,7 +121,8 @@
 
 <section>
   <div class="gallery">
-    <figure><img src="img/misja.png" alt="Misja: mapa, jednostki, portret zaznaczonej postaci i dymek z opisem przycisku" loading="lazy"><figcaption>Misja z portretem zaznaczonej postaci i dymkiem z opisem przycisku.</figcaption></figure>
+    <figure style="grid-column: 1 / -1"><img src="img/misja-szeroka.png" alt="Misja w szerokim widoku na ekranie 16:9: więcej mapy, panel przy prawej krawędzi" loading="lazy"><figcaption>Szeroki widok na ekranie 16:9: prawie o połowę więcej mapy niż w oryginale, bez rozciągania pikseli.</figcaption></figure>
+    <figure><img src="img/misja.png" alt="Misja: mapa, jednostki, portret zaznaczonej postaci i dymek z opisem przycisku" loading="lazy"><figcaption>Misja w klasycznym układzie 4:3, z portretem i dymkiem.</figcaption></figure>
     <figure><img src="img/misja2.png" alt="Mapa misji bez minimapy, z portretem zaznaczonej jednostki" loading="lazy"><figcaption>Mapa bez minimapy (klawisz M), portret zaznaczonej jednostki.</figcaption></figure>
     <figure><img src="img/odprawa.png" alt="Odprawa przed misją" loading="lazy"><figcaption>Odprawa: cel misji przed bitwą.</figcaption></figure>
     <figure><img src="img/menu.png" alt="Menu główne gry" loading="lazy"><figcaption>Menu główne.</figcaption></figure>
@@ -141,7 +142,8 @@
 <section id="nowosci">
   <h2>Co dodano i poprawiono</h2>
   <ul class="features">
-    <li><b>Okno i pełny ekran.</b> Obraz 320×200 skalowany przez kartę graficzną. W misjach wypełnia cały ekran, a menu i opowieści zachowują proporcje 4:3. Działa poprawnie przy skalowaniu Windows (125%, 150%). <kbd>Alt</kbd>+<kbd>Enter</kbd> lub <kbd>F11</kbd> przełącza pełny ekran, <kbd>F4</kbd> tryb skalowania.</li>
+    <li><b>Szeroki widok.</b> Na ekranach panoramicznych misja pokazuje szerszy wycinek mapy (16:9: 23 zamiast 16 pól w poziomie), w kwadratowych pikselach. Panel przesuwa się do prawej krawędzi. Menu i opowieści zostają w 4:3.</li>
+    <li><b>Okno i pełny ekran.</b> Obraz skalowany przez kartę graficzną. Działa poprawnie przy skalowaniu Windows (125%, 150%). <kbd>Alt</kbd>+<kbd>Enter</kbd> lub <kbd>F11</kbd> przełącza pełny ekran, <kbd>F4</kbd> tryb skalowania.</li>
     <li><b>Właściwe tempo.</b> Zegar gry chodzi jak w DOS-ie (18,2 tyknięcia na sekundę). Poprzedni port działał około 3× za szybko. Najwyższa szybkość gry to 2× normalnej, a nie „tyle, ile da procesor”.</li>
     <li><b>Muzyka AdLib.</b> Utwory gry to moduły S3M na syntezator FM. Gra odtwarza je przez emulator układu OPL (Nuked-OPL3), tak jak brzmiały na kartach dźwiękowych z epoki.</li>
     <li><b>Dźwięki i mowa jednostek</b> z pliku <code>sound.dat</code> wersji CD, z oryginalnym priorytetem odtwarzania.</li>
@@ -178,7 +180,7 @@
     <li><b>Krok 2 z 2:</b> wskaż folder z wersją dyskietkową albo kliknij „Pomiń”.</li>
   </ol>
   <p>Wybór zostaje zapamiętany w pliku <code>polanie.cfg</code> obok programu. Żeby wskazać foldery jeszcze raz, uruchom <code>polanie.exe -setup</code>. Zapisy gry trafiają do folderu programu, a foldery z grą pozostają nietknięte. W razie problemów obok programu powstaje <code>polanie.log</code>, przydatny przy zgłaszaniu błędów.</p>
-  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.8.0.exe</code>, żeby łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
+  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.9.0.exe</code>, żeby łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
 </section>
 
 <section id="sterowanie">
@@ -186,14 +188,14 @@
   <table>
     <tr><th>Mysz</th><td>Jak w oryginale: lewy przycisk zaznacza, prawy wydaje rozkaz. Dosunięcie kursora do krawędzi przewija mapę (także w oknie).</td></tr>
     <tr><th><kbd>Alt</kbd>+<kbd>Enter</kbd>, <kbd>F11</kbd></th><td>pełny ekran / okno</td></tr>
-    <tr><th><kbd>F4</kbd></th><td>skalowanie: misje na cały ekran, menu 4:3 (domyślnie) / zawsze 4:3 / zawsze rozciągnięte / tylko całkowite powiększenie</td></tr>
+    <tr><th><kbd>F4</kbd></th><td>obraz: szeroki widok (domyślnie) / misje rozciągnięte / zawsze 4:3 / zawsze rozciągnięte / tylko całkowite powiększenie</td></tr>
     <tr><th><kbd>F2</kbd>, <kbd>F3</kbd></th><td>mniejsze / większe okno</td></tr>
     <tr><th><kbd>+</kbd>, <kbd>-</kbd></th><td>szybkość gry</td></tr>
     <tr><th><kbd>M</kbd></th><td>mapa</td></tr>
     <tr><th><kbd>S</kbd>, <kbd>C</kbd>, <kbd>Spacja</kbd></th><td>stój, czar, drugi czar (dla zaznaczonej postaci)</td></tr>
     <tr><th><kbd>Esc</kbd>, klik</th><td>pomija intro i opowieści</td></tr>
   </table>
-  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-setup</code> (ponowny wybór folderów), <code>-fullscreen</code>, <code>-aspect</code> (zawsze 4:3), <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
+  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-setup</code> (ponowny wybór folderów), <code>-fullscreen</code>, <code>-aspect</code> (zawsze 4:3, klasyczny układ), <code>-fill</code> (misje rozciągnięte zamiast szerokiego widoku), <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
 </section>
 
 <section id="jak-to-dziala">
