@@ -937,9 +937,79 @@ SetExtendedPalette();
 // screen just before it is shown, so it never touches the game picture.
 //--------------------------------------------------------
 extern const char *GetTooltip(int mx,int my);   // battle.cpp
+extern int GetPortrait(void);                    // battle.cpp: 0-9 units, 10-15 buildings, -1 none
+
+//--------------------------------------------------------
+// Portraits (port): the floppy edition (1996) showed the selected unit's or
+// building's face in the panel; the CD edition removed the frame and the
+// pictures (face[16] stayed unused). They are taken from the floppy graf.dat
+// (graf_fd.dat), remapped to the CD battle palette, and drawn in the top-right
+// corner of the map view.
+//--------------------------------------------------------
+#define PORTRAIT_W 32
+#define PORTRAIT_H 21
+static unsigned char portraits[16][PORTRAIT_W*PORTRAIT_H];
+static int portraitsLoaded=0;
+
+static void LoadPortraits(void)
+{
+    portraitsLoaded=-1;
+    FILE *g=myFopen("graf_fd.dat","rb");
+    FILE *pf=myFopen("pal_fd.dat","rb");
+    FILE *pc=myFopen("pal.dat","rb");
+    if(!g||!pf||!pc){if(g)myFclose(g);if(pf)myFclose(pf);if(pc)myFclose(pc);return;}
+
+    unsigned char fdPal[768],cdPal[768],remap[256];
+    fseek(pf,3*768,0);fread(fdPal,768,1,pf);
+    fseek(pc,3*768,0);fread(cdPal,768,1,pc);
+    for(int i=0;i<256;i++)            // nearest colour of the CD battle palette
+    {
+        int best=0,bestD=1<<30;
+        for(int j=1;j<256;j++)
+        {
+            int dr=fdPal[3*i]-cdPal[3*j],dg=fdPal[3*i+1]-cdPal[3*j+1],db=fdPal[3*i+2]-cdPal[3*j+2];
+            int d=dr*dr*3+dg*dg*4+db*db*2;
+            if(d<bestD){bestD=d;best=j;}
+        }
+        remap[i]=(unsigned char)best;
+    }
+
+    static unsigned char pic[319*100];
+    for(int sheet=0;sheet<2;sheet++)  // picture 19: 10 faces, picture 20: 6 buildings
+    {
+        fseek(g,(19+sheet)*33000L+6,0);
+        if(fread(pic,319*100,1,g)!=1)break;
+        int count=sheet?6:10;
+        for(int k=0;k<count;k++)
+            for(int y=0;y<PORTRAIT_H;y++)
+                for(int x=0;x<PORTRAIT_W;x++)
+                {
+                    int sx=k*PORTRAIT_W+x; if(sx>318)sx=318;
+                    portraits[sheet*10+k][y*PORTRAIT_W+x]=remap[pic[(68+y)*319+sx]];
+                }
+    }
+    myFclose(g);myFclose(pf);myFclose(pc);
+    portraitsLoaded=1;
+}
+
+static void DrawPortrait(unsigned char *buf,int nr)
+{
+    if(!portraitsLoaded)LoadPortraits();
+    if(portraitsLoaded<0||nr<0||nr>15)return;
+    int x0=264-PORTRAIT_W,y0=10;      // top-right corner of the map view (11..266 x 8..190)
+    for(int y=-1;y<=PORTRAIT_H;y++)   // 1-pixel dark frame
+        for(int x=-1;x<=PORTRAIT_W;x++)
+        {
+            unsigned char c;
+            if(x<0||y<0||x==PORTRAIT_W||y==PORTRAIT_H)c=1;
+            else c=portraits[nr][y*PORTRAIT_W+x];
+            buf[(y0+y)*320+x0+x]=c;
+        }
+}
 
 void DrawTooltipOverlay(unsigned char *buf)
 {
+    DrawPortrait(buf,GetPortrait());
     const char *t=GetTooltip(mouse.X,mouse.Y);
     if(t==NULL||!*t)return;
 

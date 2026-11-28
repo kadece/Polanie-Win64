@@ -1,5 +1,8 @@
 # Historia wersji (port Win64)
 
+## 0.7.0 (2026-11-28)
+- Portrety zaznaczonej jednostki/budynku w prawym górnym rogu mapy, z wersji dyskietkowej (`graf_fd.dat` + `pal_fd.dat`, kolory przeliczone na paletę CD). Pastuszek, mag i kusznik mają portrety zastępcze.
+
 ## 0.6.0 (2026-11-28)
 - Intro: animacja `swiat.dat` z wersji dyskietkowej (Światowid) z muzyką, gdy brak intr z wersji CD. Klawisz/klik pomija, z płynnym wygaszeniem.
 - Odtwarzacz animacji obsługuje FLC (Animator Pro), nie tylko FLI.

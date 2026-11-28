@@ -240,6 +240,26 @@ static const char *BuildTip(int type,int slot)   // building type, panel slot 0.
     return 0;
 }
 
+// portrait for the current selection: 0-9 units (Udata order), 10-15 buildings 1-6
+int GetPortrait(void)
+{
+    if(!tooltipActive||tooltipBlock)return -1;
+    if(mySelect.IFF>1)return -1;              // nothing selected
+    if(mySelect.co)
+    {
+        if(!selectM)return -1;
+        int t=selectM->type;
+        if(t>=0&&t<=9)return t;
+        if(t==10)return 1;                    // pastuszek: no floppy portrait, use the woodcutter's
+        if(t==11)return 4;                    // mag: priest's
+        if(t==12)return 7;                    // kusznik: knight's
+        return -1;
+    }
+    if(!selectB)return -1;
+    if(selectB->type>=1&&selectB->type<=6)return 9+selectB->type;
+    return -1;
+}
+
 const char *GetTooltip(int mx,int my)
 {
     static char buf[80];
