@@ -1,5 +1,8 @@
 # Historia wersji (port Win64)
 
+## 0.9.4 (2026-11-29)
+- Kursor zamknięty w oknie na pełnym ekranie, w oknie zmaksymalizowanym i w trakcie misji. Nie ucieka już na drugi monitor; wcześniej gra widziała go wtedy „przyklejonego” w rogu i nie reagował. Po przełączeniu na inny program (Alt+Tab) kursor jest zwalniany. F12 wyłącza/włącza tę blokadę.
+
 ## 0.9.3 (2026-11-29)
 - Przewijanie myszą przy krawędzi ekranu nie działało po rozpoczęciu misji od nowa (strzałki działały). Licznik czasu zeruje się na mapie kampanii, a zegar przewijania zostawał z poprzedniej misji i blokował przewijanie nawet na kilka minut.
 

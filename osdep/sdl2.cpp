@@ -424,6 +424,23 @@ static int asciiFor(const SDL_Keysym &ks) {
 }
 
 // returns true if the key was handled by the backend
+// Keep the cursor inside the window (fullscreen, maximized, or during a mission):
+// otherwise it can wander to a second monitor and the game sees it stuck at the edge.
+// F12 turns this off; it is always released when the window loses focus.
+extern int tooltipActive;
+static bool scriptMouseActive(void);
+static bool grabAllowed = true;
+static void updateGrab(void) {
+  static int last = -1;
+  Uint32 f = SDL_GetWindowFlags(window);
+  int want = grabAllowed && hasFocus && !scriptMouseActive() &&
+             ((f & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_FULLSCREEN_DESKTOP | SDL_WINDOW_MAXIMIZED)) || tooltipActive);
+  if ( want != last ) {
+    SDL_SetWindowGrab(window, want ? SDL_TRUE : SDL_FALSE);
+    last = want;
+  }
+}
+
 static bool handleHotkey(const SDL_Keysym &ks) {
   if ( (ks.sym == SDLK_RETURN && (ks.mod & KMOD_ALT)) || ks.sym == SDLK_F11 ) { toggleFullscreen(); return true; }
   switch ( ks.sym ) {
@@ -432,6 +449,10 @@ static bool handleHotkey(const SDL_Keysym &ks) {
       layoutChanged = true;
       printLog("scaling: %s\n", scaleNames[scaleMode]);
       updateScreen(true);
+      return true;
+    case SDLK_F12:
+      grabAllowed = !grabAllowed;
+      printLog("mouse confinement %s\n", grabAllowed ? "on" : "off");
       return true;
     case SDLK_F2: changeWindowScale(-1); return true;
     case SDLK_F3: changeWindowScale(+1); return true;
@@ -624,6 +645,7 @@ static void pumpEvents(void) {
   updateTicks();
   runScript();
   updateMouse();
+  updateGrab();
 }
 
 static bool scriptMouseActive(void) { return scriptMouse; }

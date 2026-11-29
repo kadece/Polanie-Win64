@@ -15,6 +15,7 @@ Pliki gry nie są częścią repozytorium.
 | Klawisz | Działanie |
 |---|---|
 | Alt+Enter / F11 | pełny ekran / okno |
+| F12 | kursor zamknięty w oknie: wł./wył. |
 | F2 / F3 | mniejsze / większe okno |
 | F7 / F8 | niższy / wyższy limit odświeżania ekranu |
 | + / - | szybkość gry (z oryginału) |
