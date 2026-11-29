@@ -1,5 +1,8 @@
 # Historia wersji (port Win64)
 
+## 0.9.3 (2026-11-29)
+- Przewijanie myszą przy krawędzi ekranu nie działało po rozpoczęciu misji od nowa (strzałki działały). Licznik czasu zeruje się na mapie kampanii, a zegar przewijania zostawał z poprzedniej misji i blokował przewijanie nawet na kilka minut.
+
 ## 0.9.2 (2026-11-29)
 - Pełny ekran / maksymalizacja: w 0.9.1 sprawdzanie rozmiaru okna trafiło do pętli, która w trakcie misji nie obraca się, więc po powiększeniu okna (albo po wczytaniu zapisu) misja zostawała w wąskim widoku 4:3. Teraz sprawdzane naprawdę co klatkę; widok przełącza się w obie strony.
 - Podpowiedź przycisku mapy nie obiecuje już „prawy: cel misji” — oryginalni autorzy wyłączyli tę funkcję w kodzie.

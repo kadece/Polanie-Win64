@@ -1055,6 +1055,7 @@ PutImage13h(mouse.X-a,mouse.Y-b,Mysz[0],0);
 void Scroll()
 {
     
+if(scrollTimer>licznik)scrollTimer=licznik;   // port: licznik is reset outside missions (mapa.cpp)
 if(scrollTimer+(5-skroller)>licznik)return;
 
 scrollTimer=licznik;
