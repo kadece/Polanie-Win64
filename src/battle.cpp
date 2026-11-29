@@ -464,22 +464,22 @@ Msg.ddzwiek=0;
 tooltipActive=1;
 do
 {
-    // port: window resized / fullscreen / F4 - rebuild the mission layout. The
-    // size is compared every frame: resize events can come late (or not at all)
-    // when switching to fullscreen.
-    if(osTakeLayoutChange()||(!narrowDepth&&WideTargetWidth()!=lineLength))
-    {
-        ShowBackground();
-        mySelect.IFF=2;
-        ShowPanel(0,0,0,0,0);
-        if(Map)PressButton(16,2);else PressButton(16,3);
-        PutImage13h(PX(275),139,buttons[7],0);
-        RefreshScreen();
-    }
 
 
     do
     {
+        // port: window resized / fullscreen / F4 - rebuild the mission layout. The
+        // size is compared every frame: resize events can come late (or not at all)
+        // when switching to fullscreen.
+        if(osTakeLayoutChange()||(!narrowDepth&&WideTargetWidth()!=lineLength))
+        {
+            ShowBackground();
+            mySelect.IFF=2;
+            ShowPanel(0,0,0,0,0);
+            if(Map)PressButton(16,2);else PressButton(16,3);
+            PutImage13h(PX(275),139,buttons[7],0);
+            RefreshScreen();
+        }
         decisionFaza++;
         if(decisionFaza==6)
         {

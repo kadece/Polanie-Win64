@@ -1,6 +1,7 @@
 # Historia wersji (port Win64)
 
-## (niewydane)
+## 0.9.2 (2026-11-29)
+- Pełny ekran / maksymalizacja: w 0.9.1 sprawdzanie rozmiaru okna trafiło do pętli, która w trakcie misji nie obraca się, więc po powiększeniu okna (albo po wczytaniu zapisu) misja zostawała w wąskim widoku 4:3. Teraz sprawdzane naprawdę co klatkę; widok przełącza się w obie strony.
 - Podpowiedź przycisku mapy nie obiecuje już „prawy: cel misji” — oryginalni autorzy wyłączyli tę funkcję w kodzie.
 
 ## 0.9.1 (2026-11-28)
