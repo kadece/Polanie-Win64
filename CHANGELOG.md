@@ -1,5 +1,8 @@
 # Historia wersji (port Win64)
 
+## (niewydane)
+- Podpowiedź przycisku mapy nie obiecuje już „prawy: cel misji” — oryginalni autorzy wyłączyli tę funkcję w kodzie.
+
 ## 0.9.1 (2026-11-28)
 - Szeroki widok: postacie w prawej, dodanej części mapy bywały niewidoczne (stary limit rysowania `xr<282`). Działały i walczyły, ale nie było ich widać.
 - Szeroki widok: zaznaczanie ramką myszy było obcięte do lewych 260 pikseli. Teraz obejmuje całą mapę.

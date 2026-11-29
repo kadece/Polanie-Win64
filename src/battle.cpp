@@ -318,7 +318,7 @@ const char *GetTooltip(int mx,int my)
     mx-=panelX;   // panel coordinates as in the 320-pixel layout
     if(mx>=268&&mx<=305&&my>=154&&my<=175)return TR("Opcje","Options");
     if(mx>=268&&mx<=305&&my>=174&&my<=195)return TR("Menu gry","Game menu");
-    if(mx>=274&&mx<=295&&my>=140&&my<=155)return TR("Mapa (M), prawy: cel misji","Map (M), right: mission goal");
+    if(mx>=274&&mx<=295&&my>=140&&my<=155)return TR("Mapa (M)","Map (M)");
 
     if(mx<274||mx>295||my<18||my>137)return 0;
     int slot=(my-18)/20;
