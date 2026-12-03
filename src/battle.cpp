@@ -389,6 +389,171 @@ extern void ShowBackground(void);
 extern void ShowSubMenu(void);
 extern void ShowEndMenu(void);
 extern void ShowPanel(int,int,int,int,int);
+
+//==================================================================== port
+// Control groups in the style of Warcraft III and double-click selection.
+//   Ctrl+digit   store the current selection in the group (replaces it)
+//   Shift+digit  add the current selection to the group
+//   digit        select the group; pressed twice quickly, centre the view on it
+//   double click on one of our units: select all our units of that type on screen
+// A group holds our units, or one of our buildings alone.
+int osLastKeyMods(void);
+#define PGRP_MAX 64
+struct PortGroup{int n;int bld;signed char nrb[PGRP_MAX];signed char nrm[PGRP_MAX];};
+static PortGroup portGrp[10];
+static int portLastGroup=-1,portLastGroupTick=-100;
+static int portLastClickTick=-100,portLastClickType=-1;
+
+void PortGroupsReset(void)
+{
+    for(int i=0;i<10;i++){portGrp[i].n=0;portGrp[i].bld=-1;}
+    portLastGroup=-1;
+    portLastClickType=-1;
+}
+
+static class Mover1* PortUnit(int b,int m)
+{
+    if(b>=20)return &castle[0].m[m];
+    return &castle[0].b[b].m[m];
+}
+
+static int PortUnitAlive(int b,int m)
+{
+    if(b>=20){if(m<1||m>=MaxUnitsInCastle)return 0;}
+    else if(b<0||m<0||m>5)return 0;
+    return PortUnit(b,m)->exist==1;
+}
+
+static int PortBuildingAlive(int b)
+{
+    if(b<0||b>19)return 0;
+    int e=castle[0].b[b].exist;
+    return e==1||e>2;
+}
+
+static void PortGroupMsg(const char *pl,const char *en,int nr,int n)
+{
+    sprintf(Msg.msg,TR(pl,en),nr,n);
+    Msg.licznik=20;
+}
+
+static void PortGroupStore(int pp,int add)
+{
+    PortGroup &g=portGrp[pp];
+    int nr=(pp+1)%10;
+    if(mySelect.IFF!=0)return;                 // only our own things
+    if(!mySelect.co)                           // a building: alone in the group
+    {
+        if(!PortBuildingAlive(mySelect.nrb))return;
+        g.n=0;
+        g.bld=mySelect.nrb;
+        PortGroupMsg("Grupa %d: budynek","Group %d: building",nr,0);
+        printLog("group %d set: building %d\n",nr,g.bld);
+        return;
+    }
+    if(!add||g.bld>=0){g.n=0;g.bld=-1;}
+    int b,m;
+    for(b=0;b<=20;b++)
+    {
+        int m0=(b==20)?1:0,m1=(b==20)?MaxUnitsInCastle:6;
+        for(m=m0;m<m1;m++)
+        {
+            class Mover1 *u=PortUnit(b,m);
+            if(!u->wybrany||u->exist!=1)continue;
+            int k,dup=0;
+            for(k=0;k<g.n;k++)if(g.nrb[k]==b&&g.nrm[k]==m){dup=1;break;}
+            if(dup||g.n>=PGRP_MAX)continue;
+            g.nrb[g.n]=b;g.nrm[g.n]=m;g.n++;
+        }
+    }
+    PortGroupMsg("Grupa %d: %d jedn.","Group %d: %d units",nr,g.n);
+    printLog("group %d %s: %d units\n",nr,add?"add":"set",g.n);
+}
+
+static void PortCenterOn(int x,int y)
+{
+    ScreenX=x-viewW/2;
+    ScreenY=y-6;
+    if(ScreenX>MaxX-viewW-1)ScreenX=MaxX-viewW-1;
+    if(ScreenY>MaxY-14)ScreenY=MaxY-14;
+    if(ScreenY<1)ScreenY=1;
+    if(ScreenX<1)ScreenX=1;
+    castle[0].Prepare(ScreenX,ScreenY,0);
+    castle[1].Prepare(ScreenX,ScreenY,0);
+}
+
+static void PortShowUnitPanel(void)
+{
+    int comm=0;
+    if(selectM->type&&selectM->command==5)comm=1;
+    if(selectM->type==1&&selectM->command==8)comm=2;
+    ShowPanel(0,selectM->type,1,selectM->magic,comm);
+}
+
+static void PortGroupRecall(int pp)
+{
+    PortGroup &g=portGrp[pp];
+    int twice=(portLastGroup==pp&&licznik-portLastGroupTick>=0&&licznik-portLastGroupTick<=9);
+    portLastGroup=pp;
+    portLastGroupTick=licznik;
+    if(g.bld>=0)
+    {
+        if(!PortBuildingAlive(g.bld)){g.bld=-1;return;}
+        castle[0].DisableUnits();
+        castle[1].DisableUnits();
+        grupa=0;
+        mouseCommand=1;
+        mouseMode=0;
+        mySelect.IFF=0;mySelect.co=0;mySelect.nrb=g.bld;mySelect.nrm=0;
+        selectB=&castle[0].b[g.bld];
+        ShowPanel(0,selectB->type+19,castle[0].milk,selectB->maxfood-selectB->food,0);
+        if(twice)PortCenterOn(selectB->x+1,selectB->y+1);
+        return;
+    }
+    int k,alive=0,first=-1;
+    for(k=0;k<g.n;k++)if(PortUnitAlive(g.nrb[k],g.nrm[k])){alive++;if(first<0)first=k;}
+    printLog("group %d recall: %d of %d alive%s\n",(pp+1)%10,alive,g.n,twice?", centre":"");
+    if(!alive)return;
+    castle[0].DisableUnits();
+    castle[1].DisableUnits();
+    for(k=0;k<g.n;k++)if(PortUnitAlive(g.nrb[k],g.nrm[k]))PortUnit(g.nrb[k],g.nrm[k])->wybrany=1;
+    grupa=alive>1;
+    mouseCommand=1;
+    mouseMode=1;
+    mySelect.IFF=0;mySelect.co=1;
+    mySelect.nrb=g.nrb[first];mySelect.nrm=g.nrm[first];
+    selectM=PortUnit(g.nrb[first],g.nrm[first]);
+    PortShowUnitPanel();
+    if(twice)PortCenterOn(selectM->x,selectM->y);
+}
+
+// called after a click selected one of our units (selectM)
+static void PortDoubleClick(void)
+{
+    int t=selectM->type;
+    int dbl=(portLastClickType==t&&licznik-portLastClickTick>=0&&licznik-portLastClickTick<=9);
+    portLastClickType=t;
+    portLastClickTick=licznik;
+    if(!dbl)return;
+    portLastClickType=-1;                      // a third click starts over
+    int b,m,n=0;
+    for(b=0;b<=20;b++)
+    {
+        int m0=(b==20)?1:0,m1=(b==20)?MaxUnitsInCastle:6;
+        for(m=m0;m<m1;m++)
+        {
+            class Mover1 *u=PortUnit(b,m);
+            if(u->exist!=1||u->type!=t)continue;
+            if(u->x<ScreenX||u->x>=ScreenX+viewW||u->y<ScreenY||u->y>=ScreenY+13)continue;
+            u->wybrany=1;
+            n++;
+        }
+    }
+    if(n>1)grupa=1;
+    printLog("double click: %d units of type %d\n",n,t);
+}
+//==================================================================== port end
+
 extern void ShowPicture(int,int);
 extern void ShowText(int,int);
 // myMain
@@ -474,8 +639,12 @@ do
         if(osTakeLayoutChange()||(!narrowDepth&&WideTargetWidth()!=lineLength))
         {
             ShowBackground();
-            mySelect.IFF=2;
-            ShowPanel(0,0,0,0,0);
+            // keep the selection; redraw the panel that belongs to it
+            mouseCommand=1;
+            if(mySelect.IFF==0&&mySelect.co==1&&selectM->exist==1)PortShowUnitPanel();
+            else if(mySelect.IFF==0&&mySelect.co==0&&PortBuildingAlive(mySelect.nrb))
+                ShowPanel(0,selectB->type+19,castle[0].milk,selectB->maxfood-selectB->food,0);
+            else ShowPanel(0,0,0,0,0);
             if(Map)PressButton(16,2);else PressButton(16,3);
             PutImage13h(PX(275),139,buttons[7],0);
             RefreshScreen();
@@ -702,7 +871,7 @@ if(showAll)
             {
                 SetClippingArea13h(0,0,lineLength-1,199);
                 int p=0;
-                int b=0;
+                int b=0,found=0;   // port: b=0,p=0 is a valid unit slot, use a flag
                 if(selectM->IFF==1)
                 {
                     b=20;
@@ -714,30 +883,33 @@ if(showAll)
                     if(p)
                     {
                         selectM=&castle[0].m[p];
+                        mySelect.nrb=20;mySelect.nrm=p;   // port: keep orders pointing at a living unit
+                        found=1;
                         if(kkk==1)grupa=0;  //skasowac grupe
                     }
                     else
                     {//szukaj w budynkach
-                        b=20;
-                        b=4;
+                        b=20;   // port: was overwritten with 4, selecting a dead slot
                         int kkk=0;
                         for(j=0;j<20;j++)
-                        for(i=0;i<20;i++)
+                        for(i=0;i<6;i++)    // port: m[6], was i<20
                         if(castle[0].b[j].m[i].wybrany&&castle[0].b[j].m[i].exist==1)
                         {
                             p=i;
                             b=j;
                             kkk++;
                         }
-                        if(b<20)
+                        if(kkk)
                         {
-                            selectM=&castle[0].b[j].m[i];
+                            selectM=&castle[0].b[b].m[p];   // port: was [j][i] (past the loops)
+                            mySelect.nrb=b;mySelect.nrm=p;
+                            found=1;
                             if(kkk==1)grupa=0;
                         }
                         else{b=0;p=0;}
                     }
                 }
-                if(!p&&!b)
+                if(!found)
                 {
                     mySelect.IFF=2;
                     ShowPanel(0,0,0,0,0);
@@ -1371,95 +1543,24 @@ if(mouse.Button==2&&ile1&&mouseCommand>1)
         return;
 }
 
-// zaznacz
-if(mouse.Key=='1'||mouse.Key=='2'||mouse.Key=='3'||mouse.Key=='4'||mouse.Key=='5'||
-mouse.Key=='6'||mouse.Key=='7'||mouse.Key=='8'||mouse.Key=='9'||mouse.Key=='0')
+// zaznacz / zapamietaj -- port: control groups, see PortGroupStore/Recall
 {
-        int pp;
-        switch(mouse.Key)
-        {
-           case  '1':pp=0;break;
-           case  '2':pp=1;break;
-           case  '3':pp=2;break;
-           case  '4':pp=3;break;
-           case  '5':pp=4;break;
-           case  '6':pp=5;break;
-           case  '7':pp=6;break;
-           case  '8':pp=7;break;
-           case  '9':pp=8;break;
-           case  '0':pp=9;break;
-        }
-        if(posT[pp].IFF==2)return;
-        castle[0].DisableUnits();
-        castle[1].DisableUnits();
-        grupa=0;
-        mouseCommand=1;
-        mySelect.IFF=posT[pp].IFF;
-        mySelect.co=posT[pp].co;
-        mySelect.nrb=posT[pp].nrb;
-        mySelect.nrm=posT[pp].nrm;
-        if(mySelect.co&&mySelect.nrb<20)selectM=&castle[mySelect.IFF].b[mySelect.nrb].m[mySelect.nrm];
-        if(mySelect.co&&mySelect.nrb==20)selectM=&castle[mySelect.IFF].m[mySelect.nrm];
-        if(!mySelect.co)selectB=&castle[mySelect.IFF].b[mySelect.nrb];
-        if(!mySelect.IFF&&mySelect.co)mouseMode=1;
-        char p,b,i;
-        for(i=0;i<10;i++)
-        if(posTT[pp][i][0]||posTT[pp][i][1]<20)
-        {
-                if(i)grupa=1;
-                p=posTT[pp][i][0];
-                b=posTT[pp][i][1];
-                if(b<20)castle[0].b[b].m[p].wybrany=1;
-                   else castle[0].m[p].wybrany=1;
-        }
+    static const char shifted[]="!@#$%^&*()";
+    int pp=-1,mods=osLastKeyMods(),shiftKey=0;
+    if(mouse.Key>='1'&&mouse.Key<='9')pp=mouse.Key-'1';
+    if(mouse.Key=='0')pp=9;
+    if(pp<0&&mouse.Key&&!(mods&2))
+    {
+        const char *q=strchr(shifted,mouse.Key);
+        if(q){pp=(int)(q-shifted);shiftKey=1;}
+    }
+    if(pp>=0)
+    {
+        if(mods&2)PortGroupStore(pp,0);              // Ctrl+digit
+        else if((mods&1)||shiftKey)PortGroupStore(pp,1);  // Shift+digit
+        else PortGroupRecall(pp);
         return;
-}
-
-//zapamietaj
-if(mouse.Key=='!'||mouse.Key=='@'||mouse.Key=='#'||mouse.Key=='$'||mouse.Key=='%'||
-mouse.Key=='^'||mouse.Key=='&'||mouse.Key=='*'||mouse.Key=='('||mouse.Key==')')
-
-{
-         int pp;
-        if(mySelect.co==0)return;
-        if(mySelect.IFF)return;
-        switch(mouse.Key)
-        {
-                case '!':pp=0;break;
-                case '@':pp=1;break;
-                case '#':pp=2;break;
-                case '$':pp=3;break;
-                case '%':pp=4;break;
-                case '^':pp=5;break;
-                case '&':pp=6;break;
-                case '*':pp=7;break;
-                case '(':pp=8;break;
-                case ')':pp=9;break;
-        }
-        posT[pp].IFF=mySelect.IFF;
-        posT[pp].co=mySelect.co;
-        posT[pp].nrb=mySelect.nrb;
-        posT[pp].nrm=mySelect.nrm;
-        int i,b,p;
-        for(i=0;i<10;i++){posTT[pp][i][1]=20;posTT[pp][i][0]=0;}
-        p=0;
-        for(i=1;i<MaxUnitsInCastle;i++)
-        if(castle[0].m[i].wybrany)
-        {
-                posTT[pp][p][0]=i;
-                posTT[pp][p][1]=20;
-                p++;
-                if(p>9)p=9;
-        }
-        for(b=0;b<20;b++)
-         for(i=0;i<6;i++)
-           if(castle[0].b[b].m[i].wybrany)
-           {
-                posTT[pp][p][0]=i;
-                posTT[pp][p][1]=b;
-                p++;
-                if(p>9)p=9;
-           }
+    }
 }
 
 if(mySelect.co&&mySelect.IFF==master&&((ile0&&mouse.Button==1)||mouse.Key))  // postac i nasza
@@ -1857,6 +1958,7 @@ for(int d2=0;d2<10;d2++)
     posTT[d1][d2][1]=20;
 }
 for(i=0;i<10;i++)posT[i].IFF=2;
+PortGroupsReset();
 
 if(!type)
 {
@@ -3268,6 +3370,7 @@ int LoadGame2(const char *fn) {
             posTT[d1][d2][1]=20;
         }
         for(i=0;i<10;i++)posT[i].IFF=2;
+PortGroupsReset();
         castle[0].FreeUnits();
         castle[1].FreeUnits();
 
@@ -3907,6 +4010,7 @@ if(mode)
                     selectM->wybrany=1;
                 }
                 mySelect.nrb=nrb;
+                if(!bb)PortDoubleClick();   // port: double click = all of this type on screen
                 //komunikat
                 int kk=0;
                 if(mySelect.IFF==master)

@@ -1,10 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
-project(polanie VERSION 0.9.4 LANGUAGES C CXX)
+project(polanie VERSION 0.10.0 LANGUAGES C CXX)
 
 # version shown in the window title, polanie.log and -h
 execute_process(COMMAND git rev-parse --short HEAD
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   OUTPUT_VARIABLE POLANIE_GIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT POLANIE_GIT AND DEFINED ENV{GITHUB_SHA})
+  string(SUBSTRING "$ENV{GITHUB_SHA}" 0 7 POLANIE_GIT)   # CI: git may not see the checkout
+endif()
 if(NOT POLANIE_GIT)
   set(POLANIE_GIT "local")
 endif()

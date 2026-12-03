@@ -328,12 +328,18 @@ static int keyQueue[KEYQ];   // BIOS codes: scan<<8 | ascii
 static int keyHead = 0, keyTail = 0;
 static int pendingScan = -1; // second byte of an extended key
 
+static int keyModQueue[KEYQ];      // port: Shift/Ctrl/Alt state per queued key
+static int lastKeyMods = 0;
+static int curKeyMods = 0;
 static void pushKey(int code) {
   int next = (keyTail + 1) % KEYQ;
   if ( next == keyHead ) return; // full
   keyQueue[keyTail] = code;
+  keyModQueue[keyTail] = curKeyMods;
   keyTail = next;
 }
+// modifiers held when the key last returned by getch() was pressed: 1 Shift, 2 Ctrl, 4 Alt
+int osLastKeyMods(void) { return lastKeyMods; }
 
 static int pcScancode(SDL_Scancode sc) {
   switch ( sc ) {
@@ -517,6 +523,7 @@ static void updateMouse(void) {
 // Tokens separated by spaces:
 //   w<ms>          wait
 //   k<code>        key: decimal BIOS code (scan<<8|ascii) or a single character, e.g. k13 kq k283
+//   c<ch> h<ch> d<ch>  Ctrl+ch, Shift+ch, plain ch (use for digits: d1, c1, h1)
 //   m<x>,<y>       move mouse (320x200 coordinates)
 //   l / r          left / right click (press+release)
 //   L / R / U      left down / right down / all buttons up
@@ -581,6 +588,14 @@ static void runScript(void) {
         scriptWaitUntil = SDL_GetTicks() + 50;
         break;
       }
+      case 'c': case 'h': case 'd': {   // c<char> Ctrl+char, h<char> Shift+char, d<char> plain char (digits too)
+        curKeyMods = c == 'c' ? 2 : c == 'h' ? 1 : 0;
+        pushKey((unsigned char)arg[0]);
+        curKeyMods = 0;
+        printLog("SCRIPT key %c%c\n", c, arg[0]);
+        scriptWaitUntil = SDL_GetTicks() + 50;
+        break;
+      }
       case 'm': {
         int x = 0, y = 0;
         sscanf(arg, "%d,%d", &x, &y);
@@ -636,7 +651,9 @@ static void pumpEvents(void) {
         int scan = pcScancode(ks.scancode);
         int ascii = asciiFor(ks);
         if ( !scan && !ascii ) break;
+        curKeyMods = ((ks.mod & KMOD_SHIFT) ? 1 : 0) | ((ks.mod & KMOD_CTRL) ? 2 : 0) | ((ks.mod & KMOD_ALT) ? 4 : 0);
         pushKey((scan << 8) | ascii);
+        curKeyMods = 0;
         break;
       }
     }
@@ -671,6 +688,7 @@ int getch(void) {
   }
 
   int code = keyQueue[keyHead];
+  lastKeyMods = keyModQueue[keyHead];
   keyHead = (keyHead + 1) % KEYQ;
   lastBiosKey = code;
 

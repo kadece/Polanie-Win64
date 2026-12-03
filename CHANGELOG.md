@@ -1,5 +1,12 @@
 # Historia wersji (port Win64)
 
+## 0.10.0 (2026-12-03)
+- Grupy jak w Warcraft III: Ctrl+cyfra zapisuje zaznaczenie (zastępuje grupę), Shift+cyfra dodaje do grupy, cyfra wybiera grupę, dwa szybkie wciśnięcia przesuwają na nią ekran. Grupa mieści do 64 jednostek (w oryginale 10; oryginał zapisywał Shiftem). Budynek można zapisać w grupie, ale tylko sam.
+- Dwuklik na naszej jednostce zaznacza wszystkie nasze jednostki tego samego typu widoczne na ekranie.
+- Zaznaczenie nie znika przy zmianie rozmiaru okna, pełnym ekranie ani F4.
+- Poprawiony błąd z oryginału: gdy zaznaczona postać zginęła, zaznaczenie mogło przejść na nieistniejącą jednostkę (zła pętla po budynkach), a rozkazy dalej szły do martwej.
+- W wersji z CI log i tytuł pokazują numer commita zamiast „local”. Brak błędów o „i001/i002.dat” w logu (dźwięk do animacji, której nie ma w paczce CD).
+
 ## 0.9.4 (2026-11-29)
 - Kursor zamknięty w oknie na pełnym ekranie, w oknie zmaksymalizowanym i w trakcie misji. Nie ucieka już na drugi monitor; wcześniej gra widziała go wtedy „przyklejonego” w rogu i nie reagował. Po przełączeniu na inny program (Alt+Tab) kursor jest zwalniany. F12 wyłącza/włącza tę blokadę.
 

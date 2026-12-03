@@ -20,6 +20,10 @@ Pliki gry nie są częścią repozytorium.
 | F7 / F8 | niższy / wyższy limit odświeżania ekranu |
 | + / - | szybkość gry (z oryginału) |
 | m | mapa |
+| Ctrl+cyfra | zapisz zaznaczenie jako grupę (zastępuje poprzednią) |
+| Shift+cyfra | dodaj zaznaczenie do grupy |
+| cyfra | wybierz grupę; dwa razy szybko – pokaż ją na ekranie |
+| dwuklik na jednostce | zaznacz wszystkie nasze jednostki tego typu na ekranie |
 
 ## Parametry
 `polanie.exe -h` pokazuje wszystkie. Najważniejsze:

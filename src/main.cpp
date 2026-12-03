@@ -199,19 +199,19 @@ SetScreen(0);
 sprintf(ss,"%sdata/s000.dat",drive);
 if(IsFile(ss))play(ss);//odtwarza flica USER
 
-sprintf(ss,"%sdata/i001.dat",drive);
-if(IsFile(ss))SND.PlayWav(ss);
-sprintf(ss,"%sdata/s001.dat",drive);
-if(IsFile(ss))play(ss);//odtwarza Drachma
-sprintf(ss,"%sdata/i001.dat",drive);
-if(IsFile(ss))SND.EndPlayWav();
-
-sprintf(ss,"%sdata/i002.dat",drive);
-if(IsFile(ss))SND.PlayWav(ss);
-sprintf(ss,"%sdata/s002.dat",drive);
-if(IsFile(ss))play(ss);//odtwarza flica Intro
-sprintf(ss,"%sdata/i002.dat",drive);
-if(IsFile(ss))SND.EndPlayWav();
+// port: i00x.dat is the soundtrack of the s00x.dat animation; skip it when
+// the animation itself is missing (the downloadable CD pack has no s00x)
+for(int n=1;n<=2;n++)
+{
+    char anim[200];
+    sprintf(anim,"%sdata/s%03d.dat",drive,n);
+    if(!IsFile(anim))continue;
+    sprintf(ss,"%sdata/i%03d.dat",drive,n);
+    int snd=IsFile(ss);
+    if(snd)SND.PlayWav(ss);
+    play(anim);//n=1 Drachma, n=2 Intro
+    if(snd)SND.EndPlayWav();
+}
 
 // port: the CD intros (data/s00x.dat) are not in the downloadable CD pack;
 // the floppy edition's intro animation swiat.dat (FLC) is used instead, with
