@@ -398,6 +398,9 @@ extern void ShowPanel(int,int,int,int,int);
 //   double click on one of our units: select all our units of that type on screen
 // A group holds our units, or one of our buildings alone.
 int osLastKeyMods(void);
+void PortUnitsReset(void);   // mover1.cpp
+extern int portModern,portCmdAttackMove;
+static int portAttackMoveArmed=0;
 #define PGRP_MAX 64
 struct PortGroup{int n;int bld;signed char nrb[PGRP_MAX];signed char nrm[PGRP_MAX];};
 static PortGroup portGrp[10];
@@ -1567,6 +1570,13 @@ if(mySelect.co&&mySelect.IFF==master&&((ile0&&mouse.Button==1)||mouse.Key))  // 
 {
 
 //if(((mouse.Key&&lastBiosKey==8051))||mouse.MWindow(274,20,295,35))
+if(mouse.Key=='a'&&portModern&&selectM->type&&selectM->type!=10)
+{   // port: attack-move - the next right-click on the ground fights on the way
+    portAttackMoveArmed=1;
+    strcpy(Msg.msg,TR("Atak w marszu: prawy klik na cel","Attack-move: right-click the target"));
+    Msg.licznik=30;
+    return;
+}
 if((mouse.Key=='s')||mouse.MWindow(PX(274),20,PX(295),35))
 { // stop tu stoj     s
         if(!selectM->type)return;
@@ -1724,6 +1734,8 @@ if(((mouse.Button==1&&ile0)||(mouse.Button==2&&ile1))&&(mouse.MWindow(11,8,PX(26
                 Cmd[master].y=y;
                 //strcpy(Msg.msg,"Ich gehe !");
                 strcpy(Msg.msg,"Id$ !");
+                if(portAttackMoveArmed&&selectM->type){portCmdAttackMove=1;strcpy(Msg.msg,TR("Naprz%d !","Forward !"));}
+                portAttackMoveArmed=0;
                 if(!selectM->type)strcpy(Msg.msg,"MUUUU !");
                 if(!selectM->type==8)strcpy(Msg.msg,"GROARRR !");
                 if(!selectM->type==9)strcpy(Msg.msg,"Ssssss...");
@@ -1958,7 +1970,7 @@ for(int d2=0;d2<10;d2++)
     posTT[d1][d2][1]=20;
 }
 for(i=0;i<10;i++)posT[i].IFF=2;
-PortGroupsReset();
+PortGroupsReset();PortUnitsReset();
 
 if(!type)
 {
@@ -3370,7 +3382,7 @@ int LoadGame2(const char *fn) {
             posTT[d1][d2][1]=20;
         }
         for(i=0;i<10;i++)posT[i].IFF=2;
-PortGroupsReset();
+PortGroupsReset();PortUnitsReset();
         castle[0].FreeUnits();
         castle[1].FreeUnits();
 
@@ -3959,6 +3971,7 @@ void ZaznaczObiekt(int x1,int y1,int x2,int y2,int mode)//1-budynki obcy itp
 {
     int x,y,wybrany1=0;
     int nrp,nrb,aa,bb;
+    portAttackMoveArmed=0;   // port: a new selection cancels a pending attack-move
 
 if(mode)
 {

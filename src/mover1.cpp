@@ -4,6 +4,7 @@
 // Mover1
 // Missile
 //////////////////////////////////////////////////////////////////////////
+#include <unordered_map>   // port (before dos.h: inp/outp macros)
 #include <dos.h>
 #include <string.h>
 #include <stdio.h>
@@ -689,6 +690,31 @@ void Missile::Show(int xe,int ye)
 //            Mover1
 //
 /////////////////////////////////////////////////////////////////////
+
+//==================================================================== port
+// "Modern" unit behaviour for the player's units (IFF 1); the computer is unchanged.
+//  - attack-move: a move order given after pressing A; on the way the unit fights
+//    anything it meets, then carries on to the destination
+//  - an idle unit that chased an enemy goes back to where it stood
+//  - a unit hit from out of its sight range looks further for the attacker
+//    (the computer's units always did this)
+// Kept outside Mover1 so the save format does not change. -classic turns it off.
+struct PortUnitState{int hx,hy,home,ret;int ax,ay,am;};
+static std::unordered_map<const Mover1*,PortUnitState> portUnits;
+int portModern=1;
+int portCmdAttackMove=0;
+void PortUnitsReset(void){portUnits.clear();portCmdAttackMove=0;}
+static PortUnitState &PortState(const Mover1 *m){return portUnits[m];}
+static void PortOrderGiven(Mover1 *mm,int cmd,int x,int y)
+{
+    if(!portModern||mm->IFF!=1)return;
+    PortUnitState &st=PortState(mm);
+    st.home=0;
+    st.ret=0;
+    st.am=0;
+    if(cmd==1&&portCmdAttackMove){st.am=1;st.ax=x;st.ay=y;}
+}
+//==================================================================== port end
 
 void Mover1::SetStart(int x0,int y0)
 {
@@ -1386,7 +1412,7 @@ void Mover1::Run1()    // rycerze
             {
                 hp-=dem;
                 ShowHit=5;
-                if(IFF==2)drange=6;
+                if(IFF==2||(portModern&&IFF==1&&!drange))drange=6;   // port: ours look for the shooter too
             }
             else
             {
@@ -1505,18 +1531,46 @@ void Mover1::Run1()    // rycerze
         case  0:if(LookAround())
                 {
                     commandN=2;
+                    if(portModern&&IFF==1)PortState(this).ret=0;   // port: fighting, not walking home
                     return;
                 }  //jezeli nic nie robi to rozejzec sie
+                if(portModern&&IFF==1)   // port: resume attack-move / go back to post
+                {
+                    PortUnitState &st=PortState(this);
+                    if(st.ret){st.ret=0;st.hx=x;st.hy=y;}   // the way home was blocked: stay here
+                    if(st.am)
+                    {
+                        if(x==st.ax&&y==st.ay)st.am=0;
+                        else {SetEnd(st.ax,st.ay);commandN=1;break;}
+                    }
+                    if(!st.home){st.home=1;st.hx=x;st.hy=y;}
+                    else if(abs(x-st.hx)>1||abs(y-st.hy)>1)
+                    {
+                        if(!place[st.hx][st.hy]){SetEnd(st.hx,st.hy);commandN=1;st.ret=1;}
+                        else {st.hx=x;st.hy=y;}   // someone stands there: stay here
+                    }
+                }
                 break;
         case  1:
                 if(x==xe&&y==ye)
                 {
                     commandN=0;
                     inmove=0;
+                    if(portModern&&IFF==1)   // port: arrived - this is the new post
+                    {
+                        PortUnitState &st=PortState(this);
+                        st.home=1;st.hx=x;st.hy=y;st.ret=0;
+                        if(st.am&&x==st.ax&&y==st.ay)st.am=0;
+                    }
                     return;
                 }
                 else
                 {
+                    if(portModern&&IFF==1&&type!=10&&PortState(this).am&&LookAround())
+                    {   // port: attack-move - fight on the way
+                        commandN=2;
+                        return;
+                    }
                     Move();
                     return;
                 }//jezeli idzie to idz
@@ -2581,6 +2635,7 @@ if(command.co==1)//komendy dla modulow
         mm->SetCommand(command.command);
         if(command.command==1||command.command==7||command.command==8)mm->SetEnd(command.x,command.y);
         if(command.command==2)mm->SetTarget(place[command.x][command.y]);
+        PortOrderGiven(mm,command.command,command.x,command.y);
         }
 class Mover1* mm;
 if(command.co==3)//komendy dla modulow wszystkich
@@ -2594,6 +2649,7 @@ if(command.co==3)//komendy dla modulow wszystkich
               mm->SetCommand(command.command);
               if(command.command==8||command.command==7||command.command==1)mm->SetEnd(command.x,command.y);
               if(command.command==2)mm->SetTarget(place[command.x][command.y]);
+              PortOrderGiven(mm,command.command,command.x,command.y);
               }
         }
         for(bud=0;bud<20;bud++)
@@ -2605,11 +2661,13 @@ if(command.co==3)//komendy dla modulow wszystkich
               mm->SetCommand(command.command);
               if(command.command==8||command.command==7||command.command==1)mm->SetEnd(command.x,command.y);
               if(command.command==2)mm->SetTarget(place[command.x][command.y]);
+              PortOrderGiven(mm,command.command,command.x,command.y);
               }
          }
         }
 
 // disable command
+if(IFF==1&&(command.co==1||command.co==3))portCmdAttackMove=0;   // port: consumed
 command.co=5;
 command.command=0;
 // zbierz mleczko

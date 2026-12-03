@@ -1,5 +1,12 @@
 # Historia wersji (port Win64)
 
+## 0.11.0 (2026-12-03)
+Zachowanie naszych jednostek (komputer bez zmian); parametr `-classic` przywraca oryginał.
+- Atak w marszu: A, potem prawy klik na cel. Jednostki po drodze walczą z napotkanymi wrogami, potem idą dalej.
+- Powrót na posterunek: bezczynna jednostka, która pogoniła za wrogiem, wraca na miejsce, w którym stała (jeśli droga jest zablokowana, zostaje tam, gdzie jest).
+- Jednostka trafiona spoza swojego zasięgu wzroku szuka strzelca dalej (jednostki komputera robiły to od zawsze).
+- Do sprawdzenia w grze: automatyczny test pokrył tylko wydawanie rozkazu i brak awarii, nie same walki.
+
 ## 0.10.0 (2026-12-03)
 - Grupy jak w Warcraft III: Ctrl+cyfra zapisuje zaznaczenie (zastępuje grupę), Shift+cyfra dodaje do grupy, cyfra wybiera grupę, dwa szybkie wciśnięcia przesuwają na nią ekran. Grupa mieści do 64 jednostek (w oryginale 10; oryginał zapisywał Shiftem). Budynek można zapisać w grupie, ale tylko sam.
 - Dwuklik na naszej jednostce zaznacza wszystkie nasze jednostki tego samego typu widoczne na ekranie.

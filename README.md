@@ -24,10 +24,12 @@ Pliki gry nie są częścią repozytorium.
 | Shift+cyfra | dodaj zaznaczenie do grupy |
 | cyfra | wybierz grupę; dwa razy szybko – pokaż ją na ekranie |
 | dwuklik na jednostce | zaznacz wszystkie nasze jednostki tego typu na ekranie |
+| a, potem prawy klik | atak w marszu: po drodze walczy ze spotkanymi wrogami, potem idzie dalej |
 
 ## Parametry
 `polanie.exe -h` pokazuje wszystkie. Najważniejsze:
 - `-fullscreen` – start na pełnym ekranie
+- `-classic` – oryginalne zachowanie jednostek (bez ataku w marszu, powrotu na posterunek i szukania strzelca)
 - `-tick <ms>` – długość „tyknięcia” zegara gry (domyślnie 55 ms jak w DOS; większa = wolniejsza gra)
 - `-noaspect` – bez rozciągania 320×200 do proporcji 4:3
 - `-linear` – wygładzone skalowanie zamiast ostrych pikseli
