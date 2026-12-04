@@ -126,6 +126,7 @@
     <figure><img src="img/misja2.png" alt="Mapa misji bez minimapy, z portretem zaznaczonej jednostki" loading="lazy"><figcaption>Mapa bez minimapy (klawisz M), portret zaznaczonej jednostki.</figcaption></figure>
     <figure><img src="img/odprawa.png" alt="Odprawa przed misją" loading="lazy"><figcaption>Odprawa: cel misji przed bitwą.</figcaption></figure>
     <figure><img src="img/menu.png" alt="Menu główne gry" loading="lazy"><figcaption>Menu główne.</figcaption></figure>
+    <figure><img src="img/opcje-portu.png" alt="Strona Opcje portu: zestawy Autentyczne 1996 i Nowoczesne oraz przełączniki dodatków" loading="lazy"><figcaption>Opcje portu (F10): oryginał albo wygoda, do wyboru.</figcaption></figure>
     <figure><img src="img/kampanie.png" alt="Wybór kampanii" loading="lazy"><figcaption>Wybór jednej z sześciu kampanii.</figcaption></figure>
     <figure><img src="img/opowiesc.png" alt="Opowieść przed misją" loading="lazy"><figcaption>Opowieść przed misją (można ją pominąć).</figcaption></figure>
     <figure><img src="img/intro.png" alt="Intro ze Światowidem" loading="lazy"><figcaption>Intro z wersji dyskietkowej.</figcaption></figure>
@@ -152,6 +153,8 @@
     <li><b>Portrety jednostek i budynków</b> z wersji dyskietkowej, usunięte w wersji CD, wróciły w rogu mapy.</li>
     <li><b>Intro</b> (animacja ze Światowidem z wersji dyskietkowej) z muzyką. Intro i opowieści przed misjami można pominąć klawiszem lub kliknięciem.</li>
     <li><b>Stabilność.</b> Naprawione awarie (m.in. przy starcie kampanii i wczytywaniu dźwięków), sprawdzone narzędziem Valgrind. Zapisy gry mają ten sam format co w wersji DOS.</li>
+    <li><b>Wygodniejsze sterowanie</b> w stylu Warcraft III: grupy (<kbd>Ctrl</kbd>/<kbd>Shift</kbd>+cyfra), dwuklik zaznacza jednostki danego typu, atak w marszu (<kbd>A</kbd>), jednostki wracają na posterunek po pościgu i szukają strzelca, gdy ktoś je ostrzeliwuje z daleka.</li>
+    <li><b>Opcje portu: autentycznie albo wygodnie.</b> W ekranie <i>Opcje</i> (albo klawiszem <kbd>F10</kbd>, także w menu głównym) jest strona <i>Opcje portu</i>. Jednym kliknięciem wybierasz <b>Autentyczne 1996</b> (wszystko jak w oryginale: stare grupy, bez dodatków, obraz 4:3, bez dymków i portretów) albo <b>Nowoczesne</b>. Każdy dodatek można też włączyć lub wyłączyć osobno. Ustawienia zapisują się w <code>polanie.cfg</code>.</li>
     <li><b>Oszczędność energii.</b> Gra nie zajmuje już całego rdzenia procesora (około 17% zamiast 90%).</li>
   </ul>
 </section>
@@ -180,7 +183,7 @@
     <li><b>Krok 2 z 2:</b> wskaż folder z wersją dyskietkową albo kliknij „Pomiń”.</li>
   </ol>
   <p>Wybór zostaje zapamiętany w pliku <code>polanie.cfg</code> obok programu. Żeby wskazać foldery jeszcze raz, uruchom <code>polanie.exe -setup</code>. Zapisy gry trafiają do folderu programu, a foldery z grą pozostają nietknięte. W razie problemów obok programu powstaje <code>polanie.log</code>, przydatny przy zgłaszaniu błędów.</p>
-  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.11.0.exe</code>, żeby łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
+  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.12.0.exe</code>, żeby łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
 </section>
 
 <section id="sterowanie">
@@ -193,6 +196,7 @@
     <tr><th><kbd>F2</kbd>, <kbd>F3</kbd></th><td>mniejsze / większe okno</td></tr>
     <tr><th><kbd>+</kbd>, <kbd>-</kbd></th><td>szybkość gry</td></tr>
     <tr><th><kbd>M</kbd></th><td>mapa</td></tr>
+    <tr><th><kbd>F10</kbd></th><td>Opcje portu (w menu głównym i w misji); te same ustawienia są pod przyciskiem w ekranie <i>Opcje</i></td></tr>
     <tr><th><kbd>Ctrl</kbd>+cyfra</th><td>zapisz zaznaczenie jako grupę (zastępuje to, co w niej było). Budynek może być w grupie tylko sam.</td></tr>
     <tr><th><kbd>Shift</kbd>+cyfra</th><td>dodaj zaznaczone jednostki do grupy</td></tr>
     <tr><th>cyfra</th><td>wybierz grupę; wciśnięta dwa razy szybko przesuwa ekran na grupę</td></tr>
@@ -201,7 +205,7 @@
     <tr><th><kbd>S</kbd>, <kbd>C</kbd>, <kbd>Spacja</kbd></th><td>stój, czar, drugi czar (dla zaznaczonej postaci)</td></tr>
     <tr><th><kbd>Esc</kbd>, klik</th><td>pomija intro i opowieści</td></tr>
   </table>
-  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-setup</code> (ponowny wybór folderów), <code>-fullscreen</code>, <code>-aspect</code> (zawsze 4:3, klasyczny układ), <code>-fill</code> (misje rozciągnięte zamiast szerokiego widoku), <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
+  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-setup</code> (ponowny wybór folderów), <code>-classic</code> / <code>-modern</code> (zestaw ustawień na to uruchomienie), <code>-fullscreen</code>, <code>-aspect</code> (zawsze 4:3, klasyczny układ), <code>-fill</code> (misje rozciągnięte zamiast szerokiego widoku), <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
 </section>
 
 <section id="jak-to-dziala">
@@ -240,7 +244,7 @@
 <section id="english">
   <div class="en">
     <h3 style="margin-top:0">In English</h3>
-    <p style="margin:0"><i>Polanie</i> (1996) is a classic Polish real-time strategy game. This project ports it to 64-bit Windows from the original <i>Polanie CD</i> source code, replacing the DOS hardware layer with SDL2: correct DOS timing, AdLib music through an OPL emulator, unit speech and sound effects, crisp scaling, tooltips, restored portraits and the floppy edition's intro. You need your own copy of the game: the Polanie CD data (required) and optionally the 1996 floppy edition, each in its own folder. Unzip the <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">latest build</a> into a new folder, run <code>polanie.exe</code> and point it to both folders (use <code>-en</code> for English labels with the translated graphics of the polanie-game project).</p>
+    <p style="margin:0"><i>Polanie</i> (1996) is a classic Polish real-time strategy game. This project ports it to 64-bit Windows from the original <i>Polanie CD</i> source code, replacing the DOS hardware layer with SDL2: correct DOS timing, AdLib music through an OPL emulator, unit speech and sound effects, crisp scaling, tooltips, restored portraits, Warcraft III-style control groups and attack-move, and the floppy edition's intro. A <i>Port options</i> page (F10) switches every addition off for the authentic 1996 experience. You need your own copy of the game: the Polanie CD data (required) and optionally the 1996 floppy edition, each in its own folder. Unzip the <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">latest build</a> into a new folder, run <code>polanie.exe</code> and point it to both folders (use <code>-en</code> for English labels with the translated graphics of the polanie-game project).</p>
   </div>
 </section>
 

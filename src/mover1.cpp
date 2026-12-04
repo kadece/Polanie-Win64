@@ -5,6 +5,7 @@
 // Missile
 //////////////////////////////////////////////////////////////////////////
 #include <unordered_map>   // port (before dos.h: inp/outp macros)
+#include "portopts.h"
 #include <dos.h>
 #include <string.h>
 #include <stdio.h>
@@ -698,21 +699,20 @@ void Missile::Show(int xe,int ye)
 //  - an idle unit that chased an enemy goes back to where it stood
 //  - a unit hit from out of its sight range looks further for the attacker
 //    (the computer's units always did this)
-// Kept outside Mover1 so the save format does not change. -classic turns it off.
+// Kept outside Mover1 so the save format does not change. Switches: popt (Opcje portu).
 struct PortUnitState{int hx,hy,home,ret;int ax,ay,am;};
 static std::unordered_map<const Mover1*,PortUnitState> portUnits;
-int portModern=1;
 int portCmdAttackMove=0;
 void PortUnitsReset(void){portUnits.clear();portCmdAttackMove=0;}
 static PortUnitState &PortState(const Mover1 *m){return portUnits[m];}
 static void PortOrderGiven(Mover1 *mm,int cmd,int x,int y)
 {
-    if(!portModern||mm->IFF!=1)return;
+    if((!popt.attackmove&&!popt.returnpost)||mm->IFF!=1)return;
     PortUnitState &st=PortState(mm);
     st.home=0;
     st.ret=0;
     st.am=0;
-    if(cmd==1&&portCmdAttackMove){st.am=1;st.ax=x;st.ay=y;}
+    if(cmd==1&&portCmdAttackMove&&popt.attackmove){st.am=1;st.ax=x;st.ay=y;}
 }
 //==================================================================== port end
 
@@ -1412,7 +1412,7 @@ void Mover1::Run1()    // rycerze
             {
                 hp-=dem;
                 ShowHit=5;
-                if(IFF==2||(portModern&&IFF==1&&!drange))drange=6;   // port: ours look for the shooter too
+                if(IFF==2||(popt.seekshooter&&IFF==1&&!drange))drange=6;   // port: ours look for the shooter too
             }
             else
             {
@@ -1531,20 +1531,20 @@ void Mover1::Run1()    // rycerze
         case  0:if(LookAround())
                 {
                     commandN=2;
-                    if(portModern&&IFF==1)PortState(this).ret=0;   // port: fighting, not walking home
+                    if(popt.returnpost&&IFF==1)PortState(this).ret=0;   // port: fighting, not walking home
                     return;
                 }  //jezeli nic nie robi to rozejzec sie
-                if(portModern&&IFF==1)   // port: resume attack-move / go back to post
+                if((popt.attackmove||popt.returnpost)&&IFF==1)   // port: resume attack-move / go back to post
                 {
                     PortUnitState &st=PortState(this);
                     if(st.ret){st.ret=0;st.hx=x;st.hy=y;}   // the way home was blocked: stay here
-                    if(st.am)
+                    if(st.am&&popt.attackmove)
                     {
                         if(x==st.ax&&y==st.ay)st.am=0;
                         else {SetEnd(st.ax,st.ay);commandN=1;break;}
                     }
                     if(!st.home){st.home=1;st.hx=x;st.hy=y;}
-                    else if(abs(x-st.hx)>1||abs(y-st.hy)>1)
+                    else if(popt.returnpost&&(abs(x-st.hx)>1||abs(y-st.hy)>1))
                     {
                         if(!place[st.hx][st.hy]){SetEnd(st.hx,st.hy);commandN=1;st.ret=1;}
                         else {st.hx=x;st.hy=y;}   // someone stands there: stay here
@@ -1556,7 +1556,7 @@ void Mover1::Run1()    // rycerze
                 {
                     commandN=0;
                     inmove=0;
-                    if(portModern&&IFF==1)   // port: arrived - this is the new post
+                    if((popt.attackmove||popt.returnpost)&&IFF==1)   // port: arrived - this is the new post
                     {
                         PortUnitState &st=PortState(this);
                         st.home=1;st.hx=x;st.hy=y;st.ret=0;
@@ -1566,7 +1566,7 @@ void Mover1::Run1()    // rycerze
                 }
                 else
                 {
-                    if(portModern&&IFF==1&&type!=10&&PortState(this).am&&LookAround())
+                    if(popt.attackmove&&IFF==1&&type!=10&&PortState(this).am&&LookAround())
                     {   // port: attack-move - fight on the way
                         commandN=2;
                         return;

@@ -1015,6 +1015,13 @@ for(char i=0;i<3;i++)
     CenterText13h(30,Ty[i]-1,30+100,Ty[i]+13,txt[i],255);
     }
 
+{   // port: link to the port options page (also F10)
+    const char *t=TR("Opcje portu (F10)","Port options (F10)");
+    int w=TextWidth13h(t),x=75-w/2;
+    int light=NearestColor13h(235,205,140),dark=NearestColor13h(20,10,4);
+    OutText13h(x+1,179,(char*)t,dark);
+    OutText13h(x,178,(char*)t,light);
+}
 
 RisePalette(0);
 

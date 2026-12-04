@@ -36,6 +36,8 @@
 
 #define PAGE_URL "https://kadece.github.io/Polanie-Win64/"
 #define CFG_FILE "polanie.cfg"
+#include "portopts.h"
+#include "printlog.h"
 
 static std::string dirCD, dirFD;   // empty = not set
 
@@ -155,6 +157,7 @@ static std::string checkFD(const std::string &dir) {
 }
 
 // ------------------------------------------------------------------ config
+static bool fdDeclinedCfg = false;   // fd=- : the user said there is no floppy edition
 static void loadCfg(bool &haveCD, bool &haveFD) {
   haveCD = haveFD = false;
   FILE *f = openIn("", CFG_FILE, "rb");
@@ -164,18 +167,94 @@ static void loadCfg(bool &haveCD, bool &haveFD) {
     size_t n = strlen(line);
     while ( n && (line[n - 1] == '\n' || line[n - 1] == '\r') ) line[--n] = 0;
     if ( !strncmp(line, "cd=", 3) ) { dirCD = line + 3; haveCD = true; }
-    if ( !strncmp(line, "fd=", 3) ) { dirFD = strcmp(line + 3, "-") ? line + 3 : ""; haveFD = true; }
+    if ( !strncmp(line, "fd=", 3) ) { dirFD = strcmp(line + 3, "-") ? line + 3 : ""; haveFD = true; fdDeclinedCfg = dirFD.empty(); }
   }
   fclose(f);
 }
 
 static void saveCfg(bool fdDeclined) {
+  fdDeclinedCfg = fdDeclined && dirFD.empty();
   FILE *f = openIn("", CFG_FILE, "wb");
   if ( !f ) return;
   fprintf(f, "# Polanie Win64: foldery z danymi gry\n");
   fprintf(f, "cd=%s\n", dirCD.c_str());
   fprintf(f, "fd=%s\n", dirFD.empty() ? (fdDeclined ? "-" : "") : dirFD.c_str());
+  fprintf(f, "# Ustawienia portu (Opcje -> Opcje portu); preset: classic, modern, custom\n");
+  fprintf(f, "preset=%s\n", popt.preset == PRESET_CLASSIC ? "classic" : popt.preset == PRESET_MODERN ? "modern" : "custom");
+  fprintf(f, "groups=%d\n", popt.groups);
+  fprintf(f, "dblclick=%d\n", popt.dblclick);
+  fprintf(f, "attackmove=%d\n", popt.attackmove);
+  fprintf(f, "returnpost=%d\n", popt.returnpost);
+  fprintf(f, "seekshooter=%d\n", popt.seekshooter);
+  fprintf(f, "tooltips=%d\n", popt.tooltips);
+  fprintf(f, "portraits=%d\n", popt.portraits);
+  fprintf(f, "display=%d\n", popt.display);
+  fprintf(f, "grab=%d\n", popt.grab);
   fclose(f);
+}
+
+// ------------------------------------------------------------------ port options
+PortOptions popt;
+int portCliPreset = -1;
+int portCliDisplay = -1;
+
+void portOptsSetPreset(int preset) {
+  int m = preset != PRESET_CLASSIC;
+  popt.groups = popt.dblclick = popt.attackmove = popt.returnpost = popt.seekshooter = m;
+  popt.tooltips = popt.portraits = m;
+  popt.display = m ? 0 : 2;
+  popt.preset = preset == PRESET_CLASSIC ? PRESET_CLASSIC : PRESET_MODERN;
+}
+
+void portOptsUpdatePreset(void) {
+  PortOptions t = popt;
+  for ( int p = PRESET_CLASSIC; p <= PRESET_MODERN; p++ ) {
+    portOptsSetPreset(p);
+    PortOptions q = popt;
+    popt = t;
+    if ( q.groups == t.groups && q.dblclick == t.dblclick && q.attackmove == t.attackmove &&
+         q.returnpost == t.returnpost && q.seekshooter == t.seekshooter && q.tooltips == t.tooltips &&
+         q.portraits == t.portraits && q.display == t.display ) {
+      popt.preset = p;
+      return;
+    }
+  }
+  popt.preset = PRESET_CUSTOM;
+}
+
+void portOptsLoad(void) {
+  portOptsSetPreset(PRESET_MODERN);
+  popt.grab = 1;
+  FILE *f = openIn("", CFG_FILE, "rb");
+  if ( f ) {
+    char line[512];
+    while ( fgets(line, sizeof line, f) ) {
+      char key[64];
+      int v;
+      if ( sscanf(line, "%63[a-z]=%d", key, &v) != 2 ) continue;
+      if ( !strcmp(key, "groups") ) popt.groups = v != 0;
+      else if ( !strcmp(key, "dblclick") ) popt.dblclick = v != 0;
+      else if ( !strcmp(key, "attackmove") ) popt.attackmove = v != 0;
+      else if ( !strcmp(key, "returnpost") ) popt.returnpost = v != 0;
+      else if ( !strcmp(key, "seekshooter") ) popt.seekshooter = v != 0;
+      else if ( !strcmp(key, "tooltips") ) popt.tooltips = v != 0;
+      else if ( !strcmp(key, "portraits") ) popt.portraits = v != 0;
+      else if ( !strcmp(key, "display") && v >= 0 && v <= 4 ) popt.display = v;
+      else if ( !strcmp(key, "grab") ) popt.grab = v != 0;
+    }
+    fclose(f);
+  }
+  if ( portCliPreset >= 0 ) portOptsSetPreset(portCliPreset);
+  if ( portCliDisplay >= 0 ) popt.display = portCliDisplay;
+  portOptsUpdatePreset();
+  printLog("port options: preset %d, groups %d, dblclick %d, attackmove %d, returnpost %d, seekshooter %d, "
+           "tooltips %d, portraits %d, display %d, grab %d\n", popt.preset, popt.groups, popt.dblclick,
+           popt.attackmove, popt.returnpost, popt.seekshooter, popt.tooltips, popt.portraits, popt.display, popt.grab);
+}
+
+void portOptsSave(void) {
+  portOptsUpdatePreset();
+  saveCfg(fdDeclinedCfg);
 }
 
 // ------------------------------------------------------------------ UI

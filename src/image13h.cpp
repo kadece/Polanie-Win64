@@ -1044,3 +1044,32 @@ void DrawTooltipOverlay(unsigned char *buf)
     VirtualScreen=saveScreen;
     ClipX1=c1;ClipX2=c2;ClipY1=c3;ClipY2=c4;
 }
+
+//==================================================================== port
+// width in pixels of a text drawn with OutText13h
+int TextWidth13h(const char *t)
+{
+    int w=0;
+    for(;*t;t++)
+    {
+        unsigned char z=Transform13h((unsigned char)*t);
+        if(z<32||z>32+90)continue;
+        w+=length[z-32]-1;
+    }
+    return w;
+}
+
+// palette entry closest to r,g,b (0..255, like pal.dat) in the palette being loaded (rgb)
+int NearestColor13h(int r,int g,int b)
+{
+    if(rgb==NULL)return 15;
+    int best=0,bd=1<<30;
+    for(int i=1;i<256;i++)
+    {
+        const unsigned char *q=(const unsigned char*)rgb+i*3;
+        int dr=q[0]-r,dg=q[1]-g,db=q[2]-b;
+        int d=dr*dr*3+dg*dg*4+db*db*2;
+        if(d<bd){bd=d;best=i;}
+    }
+    return best;
+}

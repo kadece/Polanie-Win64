@@ -1,5 +1,11 @@
 # Historia wersji (port Win64)
 
+## 0.12.0 (2026-12-04)
+- Nowa strona **Opcje portu**: przycisk w ekranie *Opcje*, F10 w misji i w menu głównym (tam też napis „Opcje portu (F10)”). Zestawy **Autentyczne 1996** i **Nowoczesne** oraz osobne przełączniki: grupy (WC3 / oryginalne), dwuklik, atak w marszu, powrót na miejsce, szukanie strzelca, dymki, portrety, tryb obrazu, kursor w oknie.
+- Ustawienia zapisują się w `polanie.cfg` (także zmiany z F4 i F12). `-classic` / `-modern` ustawiają zestaw tylko na dane uruchomienie.
+- W zestawie autentycznym grupy działają jak w oryginale: Shift+cyfra zapisuje (do 10 jednostek, bez budynków), cyfra wybiera.
+- Poprawka: ramkę zaznaczania można zacząć także w prawej, poszerzonej części mapy.
+
 ## 0.11.0 (2026-12-03)
 Zachowanie naszych jednostek (komputer bez zmian); parametr `-classic` przywraca oryginał.
 - Atak w marszu: A, potem prawy klik na cel. Jednostki po drodze walczą z napotkanymi wrogami, potem idą dalej.

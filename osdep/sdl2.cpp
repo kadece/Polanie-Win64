@@ -57,7 +57,8 @@ static bool resetDataDirs = false;                // -setup
 // F4 cycles: 0 wide view in missions: more of the map, square pixels (default)
 //            1 missions stretched to the window, 2 always 4:3, 3 always stretched,
 //            4 whole multiples only. Menus keep 4:3 in modes 0-2.
-static int scaleMode = 0;
+#include "portopts.h"
+#define scaleMode (popt.display)   // port options (polanie.cfg)
 static const char *scaleNames[5] = {"wide view", "stretch in missions", "fit 4:3", "stretch", "integer"};
 static bool layoutChanged = false;   // window shape or scaling mode changed: the game re-lays out
 int GetInGameplay(void);   // src/battle.cpp: 1 while the mission screen is shown
@@ -101,10 +102,11 @@ bool sdl2SetOption(int argc, char *argv[], int &i) {
   if ( strcmp(argv[i], "-setup") == 0 ) { resetDataDirs = true; return true; }
   if ( strcmp(argv[i], "-cd") == 0 && i+1 < argc ) { cdDirArg = argv[++i]; return true; }
   if ( strcmp(argv[i], "-fd") == 0 && i+1 < argc ) { fdDirArg = argv[++i]; return true; }
-  if ( strcmp(argv[i], "-integer") == 0 ) { scaleMode = 4; return true; }
-  if ( strcmp(argv[i], "-stretch") == 0 ) { scaleMode = 3; return true; }
-  if ( strcmp(argv[i], "-aspect") == 0 ) { scaleMode = 2; return true; }
-  if ( strcmp(argv[i], "-fill") == 0 ) { scaleMode = 1; return true; }
+  if ( strcmp(argv[i], "-integer") == 0 ) { portCliDisplay = 4; return true; }
+  if ( strcmp(argv[i], "-stretch") == 0 ) { portCliDisplay = 3; return true; }
+  if ( strcmp(argv[i], "-aspect") == 0 ) { portCliDisplay = 2; return true; }
+  if ( strcmp(argv[i], "-fill") == 0 ) { portCliDisplay = 1; return true; }
+  if ( strcmp(argv[i], "-wide") == 0 ) { portCliDisplay = 0; return true; }
   if ( strcmp(argv[i], "-tick") == 0 && i+1 < argc ) {
     i++;
     tickMs = atoi(argv[i]);
@@ -435,7 +437,7 @@ static int asciiFor(const SDL_Keysym &ks) {
 // F12 turns this off; it is always released when the window loses focus.
 extern int tooltipActive;
 static bool scriptMouseActive(void);
-static bool grabAllowed = true;
+#define grabAllowed (popt.grab)
 static void updateGrab(void) {
   static int last = -1;
   Uint32 f = SDL_GetWindowFlags(window);
@@ -447,6 +449,13 @@ static void updateGrab(void) {
   }
 }
 
+// port options page changed popt.display: redo the layout like F4
+void osApplyDisplay(void) {
+  layoutChanged = true;
+  printLog("scaling: %s\n", scaleNames[scaleMode]);
+  updateScreen(true);
+}
+
 static bool handleHotkey(const SDL_Keysym &ks) {
   if ( (ks.sym == SDLK_RETURN && (ks.mod & KMOD_ALT)) || ks.sym == SDLK_F11 ) { toggleFullscreen(); return true; }
   switch ( ks.sym ) {
@@ -454,11 +463,13 @@ static bool handleHotkey(const SDL_Keysym &ks) {
       scaleMode = (scaleMode + 1) % 5;
       layoutChanged = true;
       printLog("scaling: %s\n", scaleNames[scaleMode]);
+      portOptsSave();
       updateScreen(true);
       return true;
     case SDLK_F12:
       grabAllowed = !grabAllowed;
       printLog("mouse confinement %s\n", grabAllowed ? "on" : "off");
+      portOptsSave();
       return true;
     case SDLK_F2: changeWindowScale(-1); return true;
     case SDLK_F3: changeWindowScale(+1); return true;
@@ -898,6 +909,7 @@ void loadDataDirsNoCheck(void);
 
 int main(int argc, char *argv[]) {
   commonInit(argc, argv);
+  portOptsLoad();   // before the data-folder setup, which may rewrite polanie.cfg
   if ( skipDataCheck ) loadDataDirsNoCheck();
   else if ( !setupDataDirs(cdDirArg, fdDirArg, resetDataDirs) ) {
     printLog("no game data - exit\n");

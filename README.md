@@ -20,16 +20,24 @@ Pliki gry nie są częścią repozytorium.
 | F7 / F8 | niższy / wyższy limit odświeżania ekranu |
 | + / - | szybkość gry (z oryginału) |
 | m | mapa |
+| F10 | Opcje portu (także przycisk w ekranie Opcje i link w menu głównym) |
 | Ctrl+cyfra | zapisz zaznaczenie jako grupę (zastępuje poprzednią) |
 | Shift+cyfra | dodaj zaznaczenie do grupy |
 | cyfra | wybierz grupę; dwa razy szybko – pokaż ją na ekranie |
 | dwuklik na jednostce | zaznacz wszystkie nasze jednostki tego typu na ekranie |
 | a, potem prawy klik | atak w marszu: po drodze walczy ze spotkanymi wrogami, potem idzie dalej |
 
+## Opcje portu
+Ekran *Opcje* → *Opcje portu* (albo F10). Dwa zestawy:
+- **Autentyczne 1996** – jak w oryginale: grupy Shift+cyfra (do 10 jednostek), bez dwukliku, ataku w marszu, powrotu na posterunek i szukania strzelca, bez dymków i portretów, obraz 4:3.
+- **Nowoczesne** – wszystkie dodatki portu.
+
+Każdą pozycję można też przełączyć osobno (wtedy zestaw „własne”). Zapis w `polanie.cfg` obok folderów z danymi.
+
 ## Parametry
 `polanie.exe -h` pokazuje wszystkie. Najważniejsze:
 - `-fullscreen` – start na pełnym ekranie
-- `-classic` – oryginalne zachowanie jednostek (bez ataku w marszu, powrotu na posterunek i szukania strzelca)
+- `-classic` / `-modern` – zestaw „Autentyczne 1996” / „Nowoczesne” na to uruchomienie (bez zapisu)
 - `-tick <ms>` – długość „tyknięcia” zegara gry (domyślnie 55 ms jak w DOS; większa = wolniejsza gra)
 - `-noaspect` – bez rozciągania 320×200 do proporcji 4:3
 - `-linear` – wygładzone skalowanie zamiast ostrych pikseli

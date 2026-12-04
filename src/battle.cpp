@@ -1,5 +1,6 @@
 #include "shar.h"
 #include "lang.h"
+#include "../osdep/portopts.h"
 //#define bez_zegara
 // to wyciac jak tylko zalozymy obsluge zegara zwiekszajaca licznik
 #include <stdlib.h>
@@ -293,7 +294,7 @@ int GetInGameplay(void)
 // portrait for the current selection: 0-9 units (Udata order), 10-15 buildings 1-6
 int GetPortrait(void)
 {
-    if(!tooltipActive||tooltipBlock)return -1;
+    if(!popt.portraits||!tooltipActive||tooltipBlock)return -1;
     if(mySelect.IFF>1)return -1;              // nothing selected
     if(mySelect.co)
     {
@@ -313,7 +314,7 @@ int GetPortrait(void)
 const char *GetTooltip(int mx,int my)
 {
     static char buf[80];
-    if(!tooltipActive||tooltipBlock)return 0;
+    if(!popt.tooltips||!tooltipActive||tooltipBlock)return 0;
 
     mx-=panelX;   // panel coordinates as in the 320-pixel layout
     if(mx>=268&&mx<=305&&my>=154&&my<=175)return TR("Opcje","Options");
@@ -354,6 +355,7 @@ void RefreshScreen(void);
 void InitBattle(int,int);
 void SubMenu(void);
 void Options(void);
+void PortOptionsScreen(void);
 void Decision(void);
 void DecisionB(void);
 void DecisionS(void);
@@ -399,7 +401,7 @@ extern void ShowPanel(int,int,int,int,int);
 // A group holds our units, or one of our buildings alone.
 int osLastKeyMods(void);
 void PortUnitsReset(void);   // mover1.cpp
-extern int portModern,portCmdAttackMove;
+extern int portCmdAttackMove;
 static int portAttackMoveArmed=0;
 #define PGRP_MAX 64
 struct PortGroup{int n;int bld;signed char nrb[PGRP_MAX];signed char nrm[PGRP_MAX];};
@@ -445,6 +447,7 @@ static void PortGroupStore(int pp,int add)
     PortGroup &g=portGrp[pp];
     int nr=(pp+1)%10;
     if(mySelect.IFF!=0)return;                 // only our own things
+    if(!popt.groups&&!mySelect.co)return;      // original: units only
     if(!mySelect.co)                           // a building: alone in the group
     {
         if(!PortBuildingAlive(mySelect.nrb))return;
@@ -465,7 +468,7 @@ static void PortGroupStore(int pp,int add)
             if(!u->wybrany||u->exist!=1)continue;
             int k,dup=0;
             for(k=0;k<g.n;k++)if(g.nrb[k]==b&&g.nrm[k]==m){dup=1;break;}
-            if(dup||g.n>=PGRP_MAX)continue;
+            if(dup||g.n>=(popt.groups?PGRP_MAX:10))continue;   // original: 10 units
             g.nrb[g.n]=b;g.nrm[g.n]=m;g.n++;
         }
     }
@@ -496,12 +499,12 @@ static void PortShowUnitPanel(void)
 static void PortGroupRecall(int pp)
 {
     PortGroup &g=portGrp[pp];
-    int twice=(portLastGroup==pp&&licznik-portLastGroupTick>=0&&licznik-portLastGroupTick<=9);
+    int twice=popt.groups&&(portLastGroup==pp&&licznik-portLastGroupTick>=0&&licznik-portLastGroupTick<=9);
     portLastGroup=pp;
     portLastGroupTick=licznik;
     if(g.bld>=0)
     {
-        if(!PortBuildingAlive(g.bld)){g.bld=-1;return;}
+        if(!PortBuildingAlive(g.bld)||!popt.groups){g.bld=-1;return;}
         castle[0].DisableUnits();
         castle[1].DisableUnits();
         grupa=0;
@@ -533,6 +536,7 @@ static void PortGroupRecall(int pp)
 // called after a click selected one of our units (selectM)
 static void PortDoubleClick(void)
 {
+    if(!popt.dblclick)return;
     int t=selectM->type;
     int dbl=(portLastClickType==t&&licznik-portLastClickTick>=0&&licznik-portLastClickTick<=9);
     portLastClickType=t;
@@ -1285,6 +1289,18 @@ void DispatchEvent()
 int x,y,i;
 if(ile0)mouse.Button=1;
 if(ile1)mouse.Button=2;
+if(mouse.Key&&lastBiosKey==0x4400)   // port: F10 = Opcje portu (before the cheat keys: F10 reads as 'D')
+{
+    PortOptionsScreen();
+    DownPalette(1);
+    LoadExtendedPalette(3);
+    ShowSelected();
+    ShowVirtualScreen();
+    RisePalette(0);
+    licznik2=licznik+speed+1;
+    RefreshScreen();
+    return;
+}
 if(!kody)
 {
     if(mouse.Key=='k'&&!chat){chat=15;return;}
@@ -1405,7 +1421,7 @@ if(mouse.Button==1&&!ile0&&zaznaczanie)
         return;
 }
 
-if(mouse.Button==1&&ile0&&!zaznaczanie&&mouse.MWindow(14,10,260,187)&&mouseCommand==1)
+if(mouse.Button==1&&ile0&&!zaznaczanie&&mouse.MWindow(14,10,PX(260),187)&&mouseCommand==1)
     {
      //   if(Map&&mouse.MWindow(11,8,76,74)){}
      //            else
@@ -1559,7 +1575,12 @@ if(mouse.Button==2&&ile1&&mouseCommand>1)
     }
     if(pp>=0)
     {
-        if(mods&2)PortGroupStore(pp,0);              // Ctrl+digit
+        if(!popt.groups)                             // original: Shift+digit stores, digit recalls
+        {
+            if((mods&1)||shiftKey)PortGroupStore(pp,0);
+            else PortGroupRecall(pp);
+        }
+        else if(mods&2)PortGroupStore(pp,0);         // Ctrl+digit
         else if((mods&1)||shiftKey)PortGroupStore(pp,1);  // Shift+digit
         else PortGroupRecall(pp);
         return;
@@ -1570,7 +1591,7 @@ if(mySelect.co&&mySelect.IFF==master&&((ile0&&mouse.Button==1)||mouse.Key))  // 
 {
 
 //if(((mouse.Key&&lastBiosKey==8051))||mouse.MWindow(274,20,295,35))
-if(mouse.Key=='a'&&portModern&&selectM->type&&selectM->type!=10)
+if(mouse.Key=='a'&&popt.attackmove&&selectM->type&&selectM->type!=10)
 {   // port: attack-move - the next right-click on the ground fights on the way
     portAttackMoveArmed=1;
     strcpy(Msg.msg,TR("Atak w marszu: prawy klik na cel","Attack-move: right-click the target"));
@@ -2826,6 +2847,142 @@ SetScreen(1);
 //////////////////////////////////////////////////////////////////
 //  Options
 //////////////////////////////////////////////////////////////////
+//==================================================================== port
+// "Opcje portu": switches for everything the port adds (osdep/portopts.h),
+// with the presets "Autentyczne 1996" and "Nowoczesne". Opened from Opcje
+// (button) or with F10 in the main menu and in a mission.
+void osApplyDisplay(void);   // osdep
+void PortOptionsScreen(void)
+{
+TooltipBlock tooltipBlockGuard;
+static const int rowY[6]={0,33,66,100,133,166};
+enum{IT_GROUPS,IT_DBL,IT_AM,IT_RET,IT_SEEK,IT_TIPS,IT_PORTR,IT_DISP,IT_GRAB,IT_N};
+const char *labels[IT_N]={
+    TR("Grupy","Groups"),TR("Dwuklik","Double click"),TR("Atak w marszu","Attack-move"),
+    TR("Powr%t na miejsce","Back to post"),TR("Szukanie strzelca","Seek shooter"),
+    TR("Dymki","Hints"),TR("Portrety","Portraits"),TR("Obraz","Picture"),TR("Kursor w oknie","Cursor in window")};
+const char *dispNames[5]={TR("szeroki","wide"),TR("rozc. w misji","stretch in game"),"4:3",
+    TR("rozci#gni$ty","stretched"),TR("ca`kowity","integer")};
+int c1=0,cText=0,cVal=0,cFrame=0;
+int i,quit=0,redraw=1;
+char *strip=(char*)malloc(GetImageSize13h(8,166,108,200));
+
+SetScreen(0);
+DownPalette(1);
+LoadExtendedPalette(12);
+cText=NearestColor13h(235,155,45);           // orange like the Opcje labels
+cVal=NearestColor13h(250,232,165);           // light straw for values
+cFrame=cVal;
+c1=NearestColor13h(12,6,2);                  // shadow
+int first=1;
+mouse.GButtonUp();          // the click that opened the page
+do
+{
+    if(redraw)
+    {
+        ShowPicture(13,0);
+        ShowPicture(28,100);
+        // plain planks: repeat the empty left part of the bottom plank
+        if(strip)
+        {
+            GetImage13h(8,166,108,200,strip);    // 100 px of plain wood, no frame edge
+            for(int r=0;r<6;r++)
+                for(int x=0;x<320;x+=100)PutImage13h(x>220?220:x,rowY[r],strip,0);
+        }
+        // title + presets
+        OutText13h(13,9,TR("Opcje portu","Port options"),c1);
+        OutText13h(14,9,TR("Opcje portu","Port options"),cText);
+        const char *pn[2]={TR("Autentyczne 1996","Authentic 1996"),TR("Nowoczesne","Modern")};
+        int px1[2]={112,214},px2[2]={206,308};
+        for(i=0;i<2;i++)
+        {
+            int w=TextWidth13h(pn[i]);
+            int x=(px1[i]+px2[i]-w)/2;
+            Rectangle13h(px1[i],5,px2[i],26,popt.preset==i?cFrame:0);
+            OutText13h(x-1,10,(char*)pn[i],c1);
+            OutText13h(x,10,(char*)pn[i],popt.preset==i?cVal:cText);
+        }
+        if(popt.preset==PRESET_CUSTOM)
+        {
+            OutText13h(13,20,TR("(w`asne)","(custom)"),c1);
+            OutText13h(14,20,TR("(w`asne)","(custom)"),cText);
+        }
+        // items: two per plank, rows 1..5
+        for(i=0;i<IT_N;i++)
+        {
+            int r=1+i/2,col=i%2;
+            int x1=col?164:8,x2=col?312:156,y0=rowY[r];
+            const char *v="";
+            switch(i)
+            {
+                case IT_GROUPS: v=popt.groups?"WC3":TR("oryginalne","original");break;
+                case IT_DBL:    v=popt.dblclick?TR("tak","on"):TR("nie","off");break;
+                case IT_AM:     v=popt.attackmove?TR("tak","on"):TR("nie","off");break;
+                case IT_RET:    v=popt.returnpost?TR("tak","on"):TR("nie","off");break;
+                case IT_SEEK:   v=popt.seekshooter?TR("tak","on"):TR("nie","off");break;
+                case IT_TIPS:   v=popt.tooltips?TR("tak","on"):TR("nie","off");break;
+                case IT_PORTR:  v=popt.portraits?TR("tak","on"):TR("nie","off");break;
+                case IT_DISP:   v=dispNames[popt.display];break;
+                case IT_GRAB:   v=popt.grab?TR("tak","on"):TR("nie","off");break;
+            }
+            OutText13h(x1+4,y0+9,(char*)labels[i],c1);
+            OutText13h(x1+5,y0+9,(char*)labels[i],cText);
+            int w=TextWidth13h(v);
+            Rectangle13h(x2-w-9,y0+5,x2-1,y0+26,0);
+            OutText13h(x2-w-6,y0+10,(char*)v,c1);
+            OutText13h(x2-w-5,y0+10,(char*)v,cVal);
+        }
+        // back
+        {
+            const char *b=TR("Powr%t","Back");
+            int w=TextWidth13h(b);
+            Rectangle13h(214,rowY[5]+5,308,rowY[5]+26,cFrame);
+            OutText13h((214+308-w)/2-1,rowY[5]+10,(char*)b,c1);
+            OutText13h((214+308-w)/2,rowY[5]+10,(char*)b,cText);
+        }
+        if(first){RisePalette(0);first=0;}
+        redraw=0;
+    }
+    MouseEngine();
+    int changed=0;
+    if(mouse.MWindow(112,5,206,26)){portOptsSetPreset(PRESET_CLASSIC);changed=2;}
+    if(mouse.MWindow(214,5,308,26)){portOptsSetPreset(PRESET_MODERN);changed=2;}
+    for(i=0;i<IT_N&&!changed;i++)
+    {
+        int r=1+i/2,col=i%2;
+        int x1=col?164:8,x2=col?312:156,y0=rowY[r];
+        if(!mouse.MWindow(x1,y0+3,x2,y0+28))continue;
+        changed=1;
+        switch(i)
+        {
+            case IT_GROUPS: popt.groups=!popt.groups;break;
+            case IT_DBL:    popt.dblclick=!popt.dblclick;break;
+            case IT_AM:     popt.attackmove=!popt.attackmove;break;
+            case IT_RET:    popt.returnpost=!popt.returnpost;break;
+            case IT_SEEK:   popt.seekshooter=!popt.seekshooter;break;
+            case IT_TIPS:   popt.tooltips=!popt.tooltips;break;
+            case IT_PORTR:  popt.portraits=!popt.portraits;break;
+            case IT_DISP:   popt.display=(popt.display+1)%5;changed=2;break;
+            case IT_GRAB:   popt.grab=!popt.grab;break;
+        }
+    }
+    if(changed)
+    {
+        portOptsSave();             // also works out the preset
+        if(changed==2)osApplyDisplay();
+        redraw=1;
+        mouse.GButtonUp();
+    }
+    if(mouse.MWindow(214,rowY[5]+5,308,rowY[5]+26))quit=1;
+    if(mouse.Key&&(lastBiosKey==283||lastBiosKey==7181||lastBiosKey==0x4400))quit=1;   // Esc, Enter, F10
+}while(!quit);
+mouse.GButtonUp();
+if(strip)free(strip);
+printLog("port options closed: preset %d\n",popt.preset);
+SetScreen(1);
+}
+//==================================================================== port end
+
 void Options(void)
 {
 TooltipBlock tooltipBlockGuard;
@@ -2888,6 +3045,14 @@ if(mowa)Rectangle13h(125,6,151,26,kolorRamki);else Rectangle13h(170,6,196,26,kol
 if(dzwiek)Rectangle13h(125,39,151,59,kolorRamki);else Rectangle13h(170,39,196,59,kolorRamki);
 Rectangle13h(215,39,241,59,0);
 Rectangle13h(260,39,286,59,0);
+{   // port: button to the port options page
+    const char *b=TR("Opcje portu","Port options");
+    int w=TextWidth13h(b);
+    Rectangle13h(214,171,308,192,0);
+    OutText13h((214+308-w)/2-1,176,(char*)b,NearestColor13h(12,6,2));
+    OutText13h((214+308-w)/2,176,(char*)b,NearestColor13h(235,155,45));
+}
+int portPage=0;
 //zmienne odpowiedzialne za mowe i dzwieki
 RisePalette(0);
 
@@ -3022,11 +3187,22 @@ do
         {   // quit=4209  k=9579
         quitMenu=1;
         }
+  if(mouse.MWindow(214,171,308,192)||(mouse.Key&&lastBiosKey==0x4400))   // port: Opcje portu (F10)
+        {
+        Rectangle13h(214,171,308,192,kolorRamki);
+        portPage=1;
+        quitMenu=1;
+        }
 
 }while(!quitMenu);
 mouse.GButtonUp();
 SetScreen(1);
       //  myScreen=1
+if(portPage)
+{
+    PortOptionsScreen();
+    Options();          // back to Opcje
+}
 }
 
 ////////////////////////////////////////////////////////////////////

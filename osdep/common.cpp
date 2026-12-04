@@ -15,8 +15,8 @@ bool logPlaySample = false;
 extern const char *musicPlayProg;
 extern const char *musicPlayFnFmt;
 const char *videoOpt = 0;
-bool langEn = false;
-extern int portModern;   // src/mover1.cpp   // src/lang.h: texts drawn by the code
+bool langEn = false;   // src/lang.h: texts drawn by the code
+#include "portopts.h"
 #ifdef USE_SDL2
 bool sdl2SetOption(int argc, char *argv[], int &i); // osdep/sdl2.cpp
 const char *sdl2Help(void);
@@ -182,7 +182,8 @@ Usage:
              " -card <video-option> #\n"
              " -music-play-prog <progname> # program to start to play music (default: %s)\n"
              " -pl # Polish texts (default; original Polanie CD graphics)\n"
-             " -classic # original unit behaviour: no attack-move, no return to post\n"
+             " -classic # authentic 1996: original controls, unit behaviour and 4:3 picture (this run)\n"
+             " -modern # the port's additions on (this run)\n"
              " -en # English texts (for the translated graf.dat of polanie-game)\n"
              " -music-play-fn-fmt <format> # filename format to play music file (default: %s)\n"
 #ifdef _WIN32
@@ -255,7 +256,9 @@ Usage:
     } else if ( strcmp(argv[i], "-pl") == 0 ) {
       langEn = false;
     } else if ( strcmp(argv[i], "-classic") == 0 ) {
-      portModern = 0;
+      portCliPreset = PRESET_CLASSIC;
+    } else if ( strcmp(argv[i], "-modern") == 0 ) {
+      portCliPreset = PRESET_MODERN;
 #ifdef USE_SDL2
     } else if ( sdl2SetOption(argc, argv, i) ) {
       // handled by the SDL2 backend

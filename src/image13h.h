@@ -48,6 +48,8 @@ void RisePalette(int);
 void BlackPalette(void);
 void ClearText13h();
 void OutText13h(int x,int y,char *text,int colour);
+int TextWidth13h(const char *t);          // port
+int NearestColor13h(int r,int g,int b);   // port: 0..255 like pal.dat
 void OutTextDelay13h(int x,int y,char *text,int colour1,int colour2,int del);
 int  InitText13h();         //    il.liter | tekst | kolor liter  i  tla
 int  Write13h(int x,int y,int maxx,int maxdl,char*,int tcolour,int bcolour);

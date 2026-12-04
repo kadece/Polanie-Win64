@@ -47,6 +47,7 @@ void NewGame(void);
 extern void InitPicture(void);
 extern void FreeMemory(void);
 extern void ShowMainMenu(void);
+extern void PortOptionsScreen(void);   // battle.cpp
 extern void InitBattle(void);
 extern void Battle(int);
 extern int LoadGame();
@@ -264,6 +265,12 @@ DeInitCD();
 ////////////////////////////////////////////////////////////////////////
 void MainMenuDispatchEvent(void)
 {
+if(mouse.MWindow(15,172,135,192)||(mouse.Key&&lastBiosKey==0x4400))   // port: Opcje portu (F10)
+    {
+    PortOptionsScreen();
+    show=1;
+    return;
+    }
 if(mouse.MWindow(20,130,130,151)||(mouse.Key&&lastBiosKey==9579)) //k=9579 q=4209
     {
     endGame=1;
