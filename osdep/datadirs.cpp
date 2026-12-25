@@ -29,6 +29,9 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <shobjidl.h>
+#else
+#include <dirent.h>
+#include <strings.h>
 #endif
 #include <SDL.h>
 
@@ -49,6 +52,23 @@ static FILE *openUtf8(const std::string &path, const char *mode) {
   MultiByteToWideChar(CP_UTF8, 0, mode, -1, wmode, 8);
   return _wfopen(wpath, wmode);
 }
+#else
+// rel inside dir, ignoring case in every path component (the CD pack has DATA/I001.dat)
+static FILE *openNoCase(const std::string &dir, const char *rel, const char *mode) {
+  DIR *d = opendir(dir.c_str());
+  if ( !d ) return 0;
+  const char *slash = strchr(rel, '/');
+  size_t n = slash ? (size_t)(slash - rel) : strlen(rel);
+  FILE *f = 0;
+  struct dirent *e;
+  while ( !f && (e = readdir(d)) ) {
+    if ( strlen(e->d_name) != n || strncasecmp(e->d_name, rel, n) != 0 ) continue;
+    std::string p = dir + "/" + e->d_name;
+    f = slash ? openNoCase(p, slash + 1, mode) : fopen(p.c_str(), mode);
+  }
+  closedir(d);
+  return f;
+}
 #endif
 
 // rel uses '/', may start with "./"; case-insensitive on case-sensitive systems
@@ -65,10 +85,7 @@ static FILE *openIn(const std::string &dir, const char *rel, const char *mode) {
 #else
   FILE *f = fopen((base + r).c_str(), mode);
   if ( f ) return f;
-  std::string u = r, l = r;
-  for ( size_t i = 0; i < r.size(); i++ ) { u[i] = toupper((unsigned char)r[i]); l[i] = tolower((unsigned char)r[i]); }
-  if ( (f = fopen((base + u).c_str(), mode)) ) return f;
-  return fopen((base + l).c_str(), mode);
+  return openNoCase(dir.empty() ? "." : dir, r.c_str(), mode);
 #endif
 }
 
