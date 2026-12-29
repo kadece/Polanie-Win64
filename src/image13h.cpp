@@ -644,7 +644,7 @@ void ClearText13h()
 {
 int i;
 
-for(i=0;i<92;i++) if(myIndex[i]!=NULL) free(myIndex[i]);
+for(i=0;i<91;i++) if(myIndex[i]!=NULL) free(myIndex[i]);
 }
 //--------------------------------------------------------
 //             OutTextDelay13h                wypisywanie liter
