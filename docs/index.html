@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Polanie – port na Windows 64-bit</title>
-<meta name="description" content="Polanie (1996), klasyczna polska strategia czasu rzeczywistego, przeniesiona na współczesny Windows 64-bit na bazie oryginalnego kodu źródłowego.">
+<title>Polanie – 64-bit Windows port</title>
+<meta name="description" content="Play Polanie, the classic 1996 Polish real-time strategy game, on 64-bit Windows with a native port based on the original source code.">
 <style>
   :root {
     --bg: #1b130c;
@@ -100,20 +100,30 @@
   pre { background: #120c07; border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
   pre code { border: 0; padding: 0; background: none; }
   footer { border-top: 2px solid var(--line); margin-top: 40px; padding: 22px 0 40px; color: var(--muted); font-size: 15px; }
-  .en { background: #160f09; border: 1px solid var(--line); padding: 14px 18px; }
 </style>
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="pl" href="index-pl.html">
+<style>.languages{display:flex;justify-content:flex-end;gap:6px;margin:0 0 16px}
+.languages a{display:inline-flex;align-items:center;gap:8px;font:700 14px/1 system-ui,sans-serif;padding:11px 13px;border:1px solid #ffffff50;border-radius:5px;text-decoration:none;background:#15141c;color:white}
+.languages a[aria-current],.languages a:hover{color:#16121c;background:var(--gold-2,var(--yellow-2,#ffdc70));border-color:transparent}
+.languages a:focus-visible{outline:3px solid white;outline-offset:3px}
+.languages svg{box-shadow:0 0 0 1px #0003}
+header.hero{padding-top:16px}
+code{overflow-wrap:anywhere}</style>
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
+<nav class="languages" aria-label="Language"><a href="index.html" lang="en" hreflang="en" aria-label="English" aria-current="page"><svg aria-hidden="true" width="24" height="16" viewBox="0 0 30 20"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="white" stroke-width="4" d="M0 0l30 20M0 20L30 0"/><path stroke="#c8102e" stroke-width="1.7" d="M0 0l30 20M0 20L30 0"/><path stroke="white" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/></svg>ENG</a><a href="index-pl.html" lang="pl" hreflang="pl" aria-label="Polski"><svg aria-hidden="true" width="24" height="16" viewBox="0 0 30 20"><path fill="white" d="M0 0h30v20H0z"/><path fill="#dc143c" d="M0 10h30v10H0z"/></svg>PL</a></nav>
+
     <h1>Polanie</h1>
-    <p class="lead">Klasyczna polska strategia czasu rzeczywistego z 1996 roku, przeniesiona na współczesny <b>Windows 64-bit</b>. Bez DOSBoksa, na oryginalnym kodzie źródłowym gry.</p>
+    <p class="lead">Play the classic 1996 Polish real-time strategy game on <b>64-bit Windows</b>. Built from the original source code, it runs without DOSBox.</p>
     <div class="buttons">
-      <a class="btn" href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">Pobierz najnowszą wersję (.zip)</a>
-      <a class="btn ghost" href="https://github.com/kadece/Polanie-Win64">Kod źródłowy na GitHubie</a>
+      <a class="btn" href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">Download the latest build (.zip)</a>
+      <a class="btn ghost" href="https://github.com/kadece/Polanie-Win64">Source code on GitHub</a>
     </div>
-    <p class="note">Paczka zawiera sam program. Do gry potrzebna jest własna kopia gry (Polanie CD, opcjonalnie też wersja dyskietkowa). Opis niżej.</p>
+    <p class="note">The download includes the program only. You’ll need your own copy of Polanie CD. The floppy edition is optional. See the setup instructions below.</p>
   </div>
 </header>
 
@@ -121,140 +131,135 @@
 
 <section>
   <div class="gallery">
-    <figure style="grid-column: 1 / -1"><img src="img/misja-szeroka.png" alt="Misja w szerokim widoku na ekranie 16:9: więcej mapy, panel przy prawej krawędzi" loading="lazy"><figcaption>Szeroki widok na ekranie 16:9: prawie o połowę więcej mapy niż w oryginale, bez rozciągania pikseli.</figcaption></figure>
-    <figure><img src="img/misja.png" alt="Misja: mapa, jednostki, portret zaznaczonej postaci i dymek z opisem przycisku" loading="lazy"><figcaption>Misja w klasycznym układzie 4:3, z portretem i dymkiem.</figcaption></figure>
-    <figure><img src="img/misja2.png" alt="Mapa misji bez minimapy, z portretem zaznaczonej jednostki" loading="lazy"><figcaption>Mapa bez minimapy (klawisz M), portret zaznaczonej jednostki.</figcaption></figure>
-    <figure><img src="img/odprawa.png" alt="Odprawa przed misją" loading="lazy"><figcaption>Odprawa: cel misji przed bitwą.</figcaption></figure>
-    <figure><img src="img/menu.png" alt="Menu główne gry" loading="lazy"><figcaption>Menu główne.</figcaption></figure>
-    <figure><img src="img/opcje-portu.png" alt="Strona Opcje portu: zestawy Autentyczne 1996 i Nowoczesne oraz przełączniki dodatków" loading="lazy"><figcaption>Opcje portu (F10): oryginał albo wygoda, do wyboru.</figcaption></figure>
-    <figure><img src="img/kampanie.png" alt="Wybór kampanii" loading="lazy"><figcaption>Wybór jednej z sześciu kampanii.</figcaption></figure>
-    <figure><img src="img/opowiesc.png" alt="Opowieść przed misją" loading="lazy"><figcaption>Opowieść przed misją (można ją pominąć).</figcaption></figure>
-    <figure><img src="img/intro.png" alt="Intro ze Światowidem" loading="lazy"><figcaption>Intro z wersji dyskietkowej.</figcaption></figure>
-    <figure><img src="img/opcje.png" alt="Ekran opcji" loading="lazy"><figcaption>Opcje: dźwięk, muzyka, szybkość gry.</figcaption></figure>
+    <figure style="grid-column: 1 / -1"><img src="img/misja-szeroka.png" alt="Widescreen mission on a 16:9 display with more terrain and the panel on the right" loading="lazy"><figcaption>See nearly 50% more of the map on a 16:9 display without stretching the pixels.</figcaption></figure>
+    <figure><img src="img/misja.png" alt="Mission map with units, a selected character’s portrait and a button tooltip" loading="lazy"><figcaption>The classic 4:3 layout with a portrait and tooltip.</figcaption></figure>
+    <figure><img src="img/misja2.png" alt="Mission map with the minimap hidden and a portrait of the selected unit" loading="lazy"><figcaption>Press M to hide the minimap. The selected unit’s portrait stays visible.</figcaption></figure>
+    <figure><img src="img/odprawa.png" alt="Pre-mission briefing" loading="lazy"><figcaption>Review your objective before battle.</figcaption></figure>
+    <figure><img src="img/menu.png" alt="Game main menu" loading="lazy"><figcaption>Main menu.</figcaption></figure>
+    <figure><img src="img/opcje-portu.png" alt="Port options showing the Authentic 1996 and Modern presets and individual toggles" loading="lazy"><figcaption>Press F10 to choose between the original experience and modern conveniences.</figcaption></figure>
+    <figure><img src="img/kampanie.png" alt="Campaign selection screen" loading="lazy"><figcaption>Choose from six campaigns.</figcaption></figure>
+    <figure><img src="img/opowiesc.png" alt="Story screen before a mission" loading="lazy"><figcaption>You can skip the story before each mission.</figcaption></figure>
+    <figure><img src="img/intro.png" alt="Intro featuring the idol of Światowid" loading="lazy"><figcaption>The intro from the floppy edition.</figcaption></figure>
+    <figure><img src="img/opcje.png" alt="Options screen" loading="lazy"><figcaption>Adjust sound, music and game speed.</figcaption></figure>
   </div>
 </section>
 
 <section id="o-projekcie">
-  <h2>O projekcie</h2>
-  <p><i>Polanie</i> to strategia czasu rzeczywistego stworzona przez studio MDF i wydana w 1996 roku. Gra była napisana dla DOS-a, więc dziś działa tylko w emulatorze, a tam jest niezbyt grywalna: za szybka albo za wolna, z kłopotami z myszą i dźwiękiem.</p>
-  <p>Ten projekt przenosi grę na Windows 64-bit na bazie <b>oryginalnego kodu źródłowego wersji Polanie CD</b>, udostępnionego jako public domain przez społeczność fanów. Logika gry jest oryginalna. Wymieniona została warstwa, która rozmawiała ze sprzętem z lat 90.: karta VGA, mysz, zegar, Sound Blaster i odtwarzacz CD.</p>
+  <h2>About the project</h2>
+  <p><i>Polanie</i> is a real-time strategy game developed by MDF and released in 1996. Running the DOS version in an emulator can make it difficult to play. The game may run too fast or too slowly, and mouse input and sound can be unreliable.</p>
+  <p>This 64-bit Windows port uses the <b>original Polanie CD source code</b>, which the fan community released into the public domain. The game logic remains intact. A new layer handles the VGA card, mouse, timer, Sound Blaster and CD drive the original game relied on.</p>
 </section>
 
 <section id="nowosci">
-  <h2>Co dodano i poprawiono</h2>
+  <h2>Features and improvements</h2>
   <ul class="features">
-    <li><b>Szeroki widok.</b> Na ekranach panoramicznych misja pokazuje szerszy wycinek mapy (16:9: 23 zamiast 16 pól w poziomie), w kwadratowych pikselach. Panel przesuwa się do prawej krawędzi. Menu i opowieści zostają w 4:3.</li>
-    <li><b>Okno i pełny ekran.</b> Obraz skalowany przez kartę graficzną. Działa poprawnie przy skalowaniu Windows (125%, 150%). <kbd>Alt</kbd>+<kbd>Enter</kbd> lub <kbd>F11</kbd> przełącza pełny ekran, <kbd>F4</kbd> tryb skalowania.</li>
-    <li><b>Właściwe tempo.</b> Zegar gry chodzi jak w DOS-ie (18,2 tyknięcia na sekundę). Poprzedni port działał około 3× za szybko. Najwyższa szybkość gry to 2× normalnej, a nie „tyle, ile da procesor”.</li>
-    <li><b>Muzyka AdLib.</b> Utwory gry to moduły S3M na syntezator FM. Gra odtwarza je przez emulator układu OPL (Nuked-OPL3), tak jak brzmiały na kartach dźwiękowych z epoki.</li>
-    <li><b>Dźwięki i mowa jednostek</b> z pliku <code>sound.dat</code> wersji CD, z oryginalnym priorytetem odtwarzania.</li>
-    <li><b>Polskie napisy</b> zgodne z oryginałem. Poprzedni port zastąpił je angielskimi, które nakładały się na napisy wtopione w grafikę.</li>
-    <li><b>Dymki na przyciskach.</b> Po najechaniu kursorem widać, co robi przycisk, np. „Utwórz krowę (450 mleka)”.</li>
-    <li><b>Portrety jednostek i budynków</b> z wersji dyskietkowej, usunięte w wersji CD, wróciły w rogu mapy.</li>
-    <li><b>Intro</b> (animacja ze Światowidem z wersji dyskietkowej) z muzyką. Intro i opowieści przed misjami można pominąć klawiszem lub kliknięciem.</li>
-    <li><b>Stabilność.</b> Naprawione awarie (m.in. przy starcie kampanii i wczytywaniu dźwięków), sprawdzone narzędziem Valgrind. Zapisy gry mają ten sam format co w wersji DOS.</li>
-    <li><b>Wygodniejsze sterowanie</b> w stylu Warcraft III: grupy (<kbd>Ctrl</kbd>/<kbd>Shift</kbd>+cyfra), dwuklik zaznacza jednostki danego typu, atak w marszu (<kbd>A</kbd>), jednostki wracają na posterunek po pościgu i szukają strzelca, gdy ktoś je ostrzeliwuje z daleka.</li>
-    <li><b>Lepsze trasy</b>: jednostki czekają w kolejce do mostu i mijają się w wąskich przejściach, zamiast zostawać na złym brzegu.</li>
-    <li><b>Opcje portu: autentycznie albo wygodnie.</b> W ekranie <i>Opcje</i> (albo klawiszem <kbd>F10</kbd>, także w menu głównym) jest strona <i>Opcje portu</i>. Jednym kliknięciem wybierasz <b>Autentyczne 1996</b> (wszystko jak w oryginale: stare grupy, bez dodatków, obraz 4:3, bez dymków i portretów) albo <b>Nowoczesne</b>. Każdy dodatek można też włączyć lub wyłączyć osobno. Ustawienia zapisują się w <code>polanie.cfg</code>.</li>
-    <li><b>Oszczędność energii.</b> Gra nie zajmuje już całego rdzenia procesora (około 17% zamiast 90%).</li>
+    <li><b>Widescreen view.</b> On a 16:9 screen, missions show 23 tiles across instead of 16, with square pixels. The panel moves to the right edge. Menus and story screens stay in 4:3.</li>
+    <li><b>Windowed and full-screen modes.</b> The GPU scales the image, including at 125% and 150% Windows display scaling. Press <kbd>Alt</kbd>+<kbd>Enter</kbd> or <kbd>F11</kbd> to toggle full screen and <kbd>F4</kbd> to cycle through scaling modes.</li>
+    <li><b>Accurate timing.</b> The game clock runs at the DOS rate of 18.2 ticks per second. The previous port ran about three times too fast. The highest speed is now twice normal speed, independent of CPU performance.</li>
+    <li><b>AdLib music.</b> The soundtrack uses S3M modules written for FM synthesis. The Nuked-OPL3 emulator reproduces the sound of period audio cards.</li>
+    <li><b>Sound effects and unit voices</b> come from the <code>sound.dat</code> file on the CD and retain their original playback priorities.</li>
+    <li><b>Polish text</b> matches the original. The previous port used English labels that overlapped the Polish text embedded in the graphics.</li>
+    <li><b>Button tooltips.</b> Hover over a button to see its action and cost, such as “Create cow (450 milk)”.</li>
+    <li><b>Unit and building portraits</b> from the floppy edition return to the corner of the map after their removal in the CD release.</li>
+    <li><b>Intro</b> with music and the Światowid animation from the floppy edition. Press a key or click to skip the intro and pre-mission stories.</li>
+    <li><b>Stability.</b> Fixes include crashes when starting campaigns and loading sounds. The port has been checked with Valgrind. Saved games use the original DOS format.</li>
+    <li><b>Improved controls</b> in the style of Warcraft III. Create control groups (<kbd>Ctrl</kbd>/<kbd>Shift</kbd>+number), double-click to select units of the same type and use attack-move (<kbd>A</kbd>). Units return to their posts after a chase and seek out enemies firing from a distance.</li>
+    <li><b>Better pathfinding</b>: units queue at bridges and pass each other in narrow gaps so they don’t get stranded on the wrong bank.</li>
+    <li><b>Classic and modern presets.</b> Open <i>Options</i> or press <kbd>F10</kbd> (even from the main menu) to reach <i>Port options (Opcje portu)</i>. Choose <b>Authentic 1996 (Autentyczne 1996)</b> (original control groups, 4:3 display, no tooltips, portraits or other extras) or <b>Modern (Nowoczesne)</b>. You can also toggle each feature separately. The game saves your settings in <code>polanie.cfg</code>.</li>
+    <li><b>Lower power use.</b> CPU usage drops from about 90% of one core to 17%.</li>
   </ul>
 </section>
 
 <section id="pliki">
-  <h2>Czego potrzebujesz</h2>
+  <h2>What you need</h2>
   <div class="box">
-    <p style="margin-top:0"><b>Pliki gry nie są częścią tego projektu.</b> Potrzebne są dwie kopie gry, każda w <b>osobnym folderze</b>. Niczego nie przenosisz, nie łączysz ani nie zmieniasz nazw. Przy pierwszym uruchomieniu port po kolei pyta, gdzie są.</p>
+    <p style="margin-top:0"><b>Game files are not included.</b> You need the CD edition and can optionally add the floppy edition. Keep each in a <b>separate folder</b>. Leave the files and names as they are. At first launch the port asks for each folder in turn.</p>
   </div>
   <table>
-    <tr><th></th><th>1. Polanie CD (1997)</th><th>2. Polanie, wersja dyskietkowa (1996)</th></tr>
-    <tr><th>Czy wymagana?</th><td><b>Tak.</b> Port powstał z kodu tej wersji.</td><td>Nie. Bez niej gra działa, ale nie ma muzyki, intra ani portretów.</td></tr>
-    <tr><th>Co wystarczy</th><td>Paczka „Polanie CD – wersja okrojona”, <code>polanie_cd.zip</code>, <b>5 674 623 bajtów</b> (ok. 5,4 MB). Ma wszystkie misje. Pełna płyta też się nada.</td><td>Pełna wersja dyskietkowa, <code>polanie.zip</code>, <b>7 985 624 bajtów</b> (ok. 7,6 MB). To archiwum instalatora z 6 dyskietek: rozpakuj je do <code>C:\POLANIE</code> w DOSBoksie i uruchom <code>_instaluj.bat</code>.</td></tr>
-    <tr><th>Gdzie szukać</th><td colspan="2">Strona fanów <b>polanie.prv.pl</b>, dział z plikami do pobrania.</td></tr>
-    <tr><th>Jak rozpoznać właściwy folder</th><td>Są w nim <code>pic.dat</code> (2 266 880 bajtów) i katalog <code>levels</code>.</td><td>Jest w nim <code>swiat.dat</code> (11 090 932 bajtów) i katalog <code>graf</code> z plikami <code>graf.001</code>–<code>graf.019</code>.</td></tr>
+    <tr><th></th><th>1. Polanie CD (1997)</th><th>2. Polanie, floppy edition (1996)</th></tr>
+    <tr><th>Required?</th><td><b>Yes.</b> The port uses this edition’s source code.</td><td>No. The game runs without it, but you’ll miss the music, intro and portraits.</td></tr>
+    <tr><th>What to use</th><td>The stripped-down CD release (“Polanie CD – wersja okrojona”), <code>polanie_cd.zip</code>, <b>5,674,623 bytes</b> (about 5.4 MB). It includes every mission. The full CD also works.</td><td>The complete floppy edition, <code>polanie.zip</code>, <b>7,985,624 bytes</b> (about 7.6 MB). This archive contains the six-disk installer. In DOSBox, extract it to <code>C:\POLANIE</code> and run <code>_instaluj.bat</code>.</td></tr>
+    <tr><th>Where to look</th><td colspan="2">The fan site <b>polanie.prv.pl</b>, under downloads.</td></tr>
+    <tr><th>How to identify the folder</th><td>Look for <code>pic.dat</code> (2,266,880 bytes) and the directory <code>levels</code>.</td><td>Look for <code>swiat.dat</code> (11,090,932 bytes) and the directory <code>graf</code> containing <code>graf.001</code>–<code>graf.019</code>.</td></tr>
   </table>
-  <p>Port sam sprawdza wskazane foldery. Jeśli wskażesz nie ten (np. wersję dyskietkową zamiast CD), powie wprost, co jest nie tak, i poprosi o inny.</p>
+  <p>The port checks each folder. If you select the wrong one, such as the floppy folder instead of the CD folder, it explains the problem and asks you to choose again.</p>
 </section>
 
 <section id="instalacja">
-  <h2>Instalacja</h2>
+  <h2>Installation</h2>
   <ol class="steps">
-    <li>Pobierz <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">najnowszą wersję</a> i rozpakuj ją do <b>nowego, osobnego folderu</b>, np. <code>C:\Gry\Polanie-Win64</code>.</li>
-    <li>Uruchom <code>polanie.exe</code>. Jeśli Windows pokaże ostrzeżenie „System Windows ochronił ten komputer”, wybierz <i>Więcej informacji → Uruchom mimo to</i>. Program nie jest podpisany cyfrowo.</li>
-    <li><b>Krok 1 z 2:</b> wskaż folder z Polanie CD.</li>
-    <li><b>Krok 2 z 2:</b> wskaż folder z wersją dyskietkową albo kliknij „Pomiń”.</li>
+    <li>Download the <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">latest build</a> and extract it to a <b>new folder</b>, for example <code>C:\Games\Polanie-Win64</code>.</li>
+    <li>Run <code>polanie.exe</code>. If you see “Windows protected your PC” and trust the download, select <i>More info → Run anyway</i>. The executable is unsigned.</li>
+    <li><b>Step 1 of 2:</b> select the Polanie CD folder.</li>
+    <li><b>Step 2 of 2:</b> select the floppy edition folder or click “Pomiń” (Skip).</li>
   </ol>
-  <p>Wybór zostaje zapamiętany w pliku <code>polanie.cfg</code> obok programu. Żeby wskazać foldery jeszcze raz, uruchom <code>polanie.exe -setup</code>. Zapisy gry trafiają do folderu programu, a foldery z grą pozostają nietknięte. W razie problemów obok programu powstaje <code>polanie.log</code>, przydatny przy zgłaszaniu błędów.</p>
-  <p>Każda wersja ma też kopię z numerem, np. <code>polanie-0.13.1.exe</code>, żeby łatwo wrócić do poprzedniej. Zmiany opisuje <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>.</p>
+  <p>The port saves these paths in <code>polanie.cfg</code> next to the executable. To choose the folders again, run <code>polanie.exe -setup</code>. Saves go in the program folder, leaving the original game folders untouched. If something goes wrong, look in the program folder for <code>polanie.log</code>, a log that can help with bug reports.</p>
+  <p>Each release also includes a numbered copy, such as <code>polanie-0.13.1.exe</code>, so you can easily roll back. See the <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">changelog</a>.</p>
 </section>
 
 <section id="sterowanie">
-  <h2>Sterowanie</h2>
+  <h2>Controls</h2>
   <table>
-    <tr><th>Mysz</th><td>Jak w oryginale: lewy przycisk zaznacza, prawy wydaje rozkaz. Dosunięcie kursora do krawędzi przewija mapę (także w oknie).</td></tr>
-    <tr><th><kbd>Alt</kbd>+<kbd>Enter</kbd>, <kbd>F11</kbd></th><td>pełny ekran / okno</td></tr>
-    <tr><th><kbd>Esc</kbd></th><td>w misji uwalnia mysz z okna; kliknięcie w okno zabiera ją z powrotem</td></tr>
-    <tr><th><kbd>F12</kbd></th><td>kursor zamknięty w oknie (pełny ekran, okno zmaksymalizowane, misja): wł./wył.</td></tr>
-    <tr><th><kbd>F4</kbd></th><td>obraz: szeroki widok (domyślnie) / misje rozciągnięte / zawsze 4:3 / zawsze rozciągnięte / tylko całkowite powiększenie</td></tr>
-    <tr><th><kbd>F2</kbd>, <kbd>F3</kbd></th><td>mniejsze / większe okno</td></tr>
-    <tr><th><kbd>+</kbd>, <kbd>-</kbd></th><td>szybkość gry</td></tr>
-    <tr><th><kbd>M</kbd></th><td>mapa</td></tr>
-    <tr><th><kbd>F10</kbd></th><td>Opcje portu (w menu głównym i w misji); te same ustawienia są pod przyciskiem w ekranie <i>Opcje</i></td></tr>
-    <tr><th><kbd>Ctrl</kbd>+cyfra</th><td>zapisz zaznaczenie jako grupę (zastępuje to, co w niej było). Budynek może być w grupie tylko sam.</td></tr>
-    <tr><th><kbd>Shift</kbd>+cyfra</th><td>dodaj zaznaczone jednostki do grupy</td></tr>
-    <tr><th>cyfra</th><td>wybierz grupę; wciśnięta dwa razy szybko przesuwa ekran na grupę</td></tr>
-    <tr><th>dwuklik</th><td>na naszej jednostce: zaznacza wszystkie nasze jednostki tego typu widoczne na ekranie</td></tr>
-    <tr><th><kbd>A</kbd>, prawy klik</th><td>atak w marszu: jednostki po drodze walczą z napotkanymi wrogami, potem idą dalej do celu</td></tr>
-    <tr><th><kbd>S</kbd>, <kbd>C</kbd>, <kbd>Spacja</kbd></th><td>stój, czar, drugi czar (dla zaznaczonej postaci)</td></tr>
-    <tr><th><kbd>Esc</kbd>, klik</th><td>pomija intro i opowieści</td></tr>
+    <tr><th>Mouse</th><td>Left-click to select and right-click to give orders. Move the pointer to the edge to scroll the map, even in a window.</td></tr>
+    <tr><th><kbd>Alt</kbd>+<kbd>Enter</kbd>, <kbd>F11</kbd></th><td>Toggle full screen</td></tr>
+    <tr><th><kbd>Esc</kbd></th><td>Release the mouse during a mission. Click inside the window to capture it again.</td></tr>
+    <tr><th><kbd>F12</kbd></th><td>Toggle mouse confinement in full screen, in a maximized window or during a mission</td></tr>
+    <tr><th><kbd>F4</kbd></th><td>Cycle display modes: widescreen (default) / stretch missions / always 4:3 / always stretch / integer scaling only</td></tr>
+    <tr><th><kbd>F2</kbd>, <kbd>F3</kbd></th><td>Shrink / enlarge the window</td></tr>
+    <tr><th><kbd>+</kbd>, <kbd>-</kbd></th><td>Adjust game speed</td></tr>
+    <tr><th><kbd>M</kbd></th><td>Toggle the map</td></tr>
+    <tr><th><kbd>F10</kbd></th><td>Open port options from the main menu or during a mission. These settings are also available on the Options screen. <i>Options</i></td></tr>
+    <tr><th><kbd>Ctrl</kbd>+number</th><td>Replace a control group with the current selection. A building must be in a group by itself.</td></tr>
+    <tr><th><kbd>Shift</kbd>+number</th><td>Add selected units to a group</td></tr>
+    <tr><th>Number</th><td>Select a group. Double-tap to center the view on it.</td></tr>
+    <tr><th>Double-click</th><td>Select all visible friendly units of the same type as the one you clicked</td></tr>
+    <tr><th><kbd>A</kbd>, right-click</th><td>Attack-move. Units fight enemies along the way and then continue to their destination.</td></tr>
+    <tr><th><kbd>S</kbd>, <kbd>C</kbd>, <kbd>Space</kbd></th><td>Stop, cast the first spell or cast the second spell with the selected character</td></tr>
+    <tr><th><kbd>Esc</kbd>, click</th><td>Skip the intro and story screens</td></tr>
   </table>
-  <p>Parametry wiersza poleceń (<code>polanie.exe -h</code>): <code>-setup</code> (ponowny wybór folderów), <code>-classic</code> / <code>-modern</code> (zestaw ustawień na to uruchomienie), <code>-fullscreen</code>, <code>-aspect</code> (zawsze 4:3, klasyczny układ), <code>-fill</code> (misje rozciągnięte zamiast szerokiego widoku), <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (wygładzanie), <code>-tick &lt;ms&gt;</code> (tempo zegara), <code>-en</code> (napisy angielskie).</p>
+  <p>Command-line options (<code>polanie.exe -h</code>): <code>-setup</code> (choose folders again), <code>-classic</code> / <code>-modern</code> (preset for this session), <code>-fullscreen</code>, <code>-aspect</code> (classic 4:3 layout), <code>-fill</code> (stretch missions instead of showing more terrain), <code>-stretch</code>, <code>-integer</code>, <code>-linear</code> (smoothing), <code>-tick &lt;ms&gt;</code> (clock interval), <code>-en</code> (English labels for use with the translated graphics from polanie-game).</p>
 </section>
 
 <section id="jak-to-dziala">
-  <h2>Jak to działa</h2>
-  <p>Gra z 1996 roku rozmawiała bezpośrednio ze sprzętem: pisała do pamięci karty VGA, programowała paletę przez porty, czytała mysz przez przerwanie DOS-a i liczyła czas w przerwaniu zegara. Port zostawia tę logikę bez zmian i podstawia pod nią nowoczesną warstwę na bibliotece <a href="https://www.libsdl.org/">SDL2</a>:</p>
+  <h2>How it works</h2>
+  <p>The 1996 game wrote directly to VGA memory, set the palette through I/O ports, read mouse input through a DOS interrupt and tracked time with a timer interrupt. The port keeps this logic and supplies a modern hardware layer built on <a href="https://www.libsdl.org/">SDL2</a>:</p>
   <ul class="features">
-    <li><b>Ekran:</b> bufor 320×200 z paletą 256 kolorów trafia co klatkę do tekstury skalowanej przez kartę graficzną.</li>
-    <li><b>Mysz, klawiatura, zegar:</b> emulowane wywołania DOS-a i BIOS-u, z zachowaniem oryginalnych kodów klawiszy i rytmu 18,2 Hz.</li>
-    <li><b>Dźwięk:</b> próbki 8-bitowe przeliczane na współczesny format. Muzyka FM przez emulowany układ Yamaha OPL.</li>
-    <li><b>Animacje:</b> odtwarzacz FLI/FLC rozszerzony o format używany przez intro.</li>
-    <li><b>Testy:</b> gra potrafi przejść sama skryptem przez menu i misję bez ekranu. W ten sposób testowane są zmiany, a wersja dla Windows budowana jest automatycznie na GitHubie.</li>
+    <li><b>Display:</b> each frame, the GPU scales a texture from a 320×200 buffer with a 256-color palette.</li>
+    <li><b>Mouse, keyboard and timer:</b> emulated DOS and BIOS calls preserve the original key codes and 18.2 Hz clock rate.</li>
+    <li><b>Sound:</b> the port converts 8-bit samples to a modern format and plays FM music through an emulated Yamaha OPL chip.</li>
+    <li><b>Animation:</b> the FLI/FLC player also supports the intro’s file format.</li>
+    <li><b>Testing:</b> a script runs through the menus and a mission without a display to test changes. GitHub builds the Windows version automatically.</li>
   </ul>
 </section>
 
 <section id="linki">
-  <h2>Linki</h2>
+  <h2>Links</h2>
   <ul class="features">
-    <li><a href="https://polanie.prv.pl/">polanie.prv.pl</a>: polska strona fanów gry, z instrukcją, opisem postaci, solucjami, wywiadami i plikami do pobrania.</li>
-    <li><a href="polanie-prv-pl/">Tłumaczenie strony polanie.prv.pl na angielski</a> (English translation of the fan site), przygotowane przez projekt polanie-game: <a href="polanie-prv-pl/manual-cd.html">instrukcja</a>, <a href="polanie-prv-pl/characters-cd.html">postacie</a>, <a href="polanie-prv-pl/cheats-cd.html">kody</a>, <a href="polanie-prv-pl/solutions-cd.html">solucje</a>.</li>
-    <li><a href="https://sourceforge.net/projects/polanie-game/">polanie-game na SourceForge</a>: poprzedni port oryginalnego kodu (Allegro, Linux).</li>
-    <li><a href="https://github.com/kadece/Polanie-Win64">Kod tego portu</a>, <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">historia wersji</a>, <a href="https://github.com/kadece/Polanie-Win64/blob/main/PORT_NOTES.md">notatki techniczne</a>.</li>
+    <li><a href="https://polanie.prv.pl/">polanie.prv.pl</a>: Polish fan site with a manual, character guides, walkthroughs, interviews and downloads.</li>
+    <li><a href="polanie-prv-pl/">English translation of polanie.prv.pl</a> by the polanie-game project: <a href="polanie-prv-pl/manual-cd.html">manual</a>, <a href="polanie-prv-pl/characters-cd.html">characters</a>, <a href="polanie-prv-pl/cheats-cd.html">cheat codes</a>, <a href="polanie-prv-pl/solutions-cd.html">walkthroughs</a>.</li>
+    <li><a href="https://sourceforge.net/projects/polanie-game/">polanie-game on SourceForge</a>: an earlier port of the original code using Allegro on Linux.</li>
+    <li><a href="https://github.com/kadece/Polanie-Win64">Source code for this port</a>, <a href="https://github.com/kadece/Polanie-Win64/blob/main/CHANGELOG.md">changelog</a>, <a href="https://github.com/kadece/Polanie-Win64/blob/main/PORT_NOTES.md">technical notes</a>.</li>
   </ul>
 </section>
 
 <section id="podziekowania">
-  <h2>Podziękowania i licencje</h2>
+  <h2>Credits and licenses</h2>
   <ul class="features">
-    <li><b>Polanie</b>: MDF, wydawca USER (1996). Prawa do gry i jej danych należą do ich właścicieli.</li>
-    <li><b>Kod źródłowy Polan CD</b> udostępniony jako public domain przez społeczność fanów (<a href="https://polanie.prv.pl/">polanie.prv.pl</a>).</li>
-    <li><b>polanie-game</b>, Thomas Strasser: pierwsze uruchomienie kodu na współczesnych systemach (<a href="https://sourceforge.net/projects/polanie-game/">SourceForge</a>).</li>
-    <li><b>Nuked-OPL3</b>, nukeykt: emulator układu OPL (LGPL 2.1).</li>
-    <li><b>SDL2</b> i <b>SDL2_mixer</b> (licencja zlib).</li>
+    <li><b>Polanie</b>: developed by MDF and published by USER (1996). The game and its data belong to their respective rights holders.</li>
+    <li><b>Polanie CD source code</b> released into the public domain by the fan community (<a href="https://polanie.prv.pl/">polanie.prv.pl</a>).</li>
+    <li><b>polanie-game</b>, Thomas Strasser: first to run the code on modern systems (<a href="https://sourceforge.net/projects/polanie-game/">SourceForge</a>).</li>
+    <li><b>Nuked-OPL3</b>, nukeykt: OPL chip emulator (LGPL 2.1).</li>
+    <li><b>SDL2</b> and <b>SDL2_mixer</b> (zlib license).</li>
   </ul>
 </section>
 
-<section id="english">
-  <div class="en">
-    <h3 style="margin-top:0">In English</h3>
-    <p style="margin:0"><i>Polanie</i> (1996) is a classic Polish real-time strategy game. This project ports it to 64-bit Windows from the original <i>Polanie CD</i> source code, replacing the DOS hardware layer with SDL2: correct DOS timing, AdLib music through an OPL emulator, unit speech and sound effects, crisp scaling, tooltips, restored portraits, Warcraft III-style control groups and attack-move, and the floppy edition's intro. A <i>Port options</i> page (F10) switches every addition off for the authentic 1996 experience. You need your own copy of the game: the Polanie CD data (required) and optionally the 1996 floppy edition, each in its own folder. Unzip the <a href="https://github.com/kadece/Polanie-Win64/archive/refs/heads/builds.zip">latest build</a> into a new folder, run <code>polanie.exe</code> and point it to both folders (use <code>-en</code> for English labels with the translated graphics of the polanie-game project).</p>
-  </div>
-</section>
+
 
 </main>
 
 <footer>
   <div class="wrap">
-    Projekt hobbystyczny, niezwiązany z autorami ani wydawcą gry. Kod portu: <a href="https://github.com/kadece/Polanie-Win64">github.com/kadece/Polanie-Win64</a>.
+    A hobby project unaffiliated with the original developers or publisher. Source code: <a href="https://github.com/kadece/Polanie-Win64">github.com/kadece/Polanie-Win64</a>.
   </div>
 </footer>
 
